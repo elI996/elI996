@@ -1294,10 +1294,13 @@ def coder(theme: str) -> Svg:
     s.add(f'<circle cx="{cx}" cy="{hy - 2}" r="80" fill="{c["accent"]}" fill-opacity="{.10 if dark else .07}"/>')
     # neck + torso + arms (the laptop is drawn over the arms)
     s.add(f'<rect x="{cx - 9}" y="{hy + 34}" width="18" height="30" rx="7" fill="{skin2}"/>')
-    s.add(f'<path d="M{cx - 70} 280 C{cx - 70} 238 {cx - 50} 210 {cx - 22} 204 L{cx + 22} 204 C{cx + 50} 210 {cx + 70} 238 {cx + 70} 280 Z" fill="{sweater}"/>')
+    s.add(f'<path d="M{cx - 70} 272 C{cx - 70} 238 {cx - 50} 210 {cx - 22} 204 L{cx + 22} 204 C{cx + 50} 210 {cx + 70} 238 {cx + 70} 272 Z" fill="{sweater}"/>')
     s.add(f'<path d="M{cx - 20} 204 Q{cx} 220 {cx + 20} 204" fill="none" stroke="{sweater2}" stroke-width="5" stroke-linecap="round"/>')
     for side in (-1, 1):
-        s.add(f'<path d="M{cx + side * 46} 214 Q{cx + side * 78} 238 {cx + side * 72} 270" fill="none" stroke="{sweater}" stroke-width="18" stroke-linecap="round"/>')
+        am = s.uid("arm")
+        s.css.append(f"@keyframes {am}{{0%,100%{{transform:translate(0,0)}}50%{{transform:translate({-side * 1.2}px,-2.2px)}}}}"
+                     f".{am}{{animation:{am} .34s ease-in-out {0 if side < 0 else .17}s infinite}}")
+        s.add(f'<path class="{am} loop" d="M{cx + side * 46} 214 Q{cx + side * 72} 232 {cx + side * 62} 262" fill="none" stroke="{sweater}" stroke-width="18" stroke-linecap="round"/>')
     bob = s.uid("bob")
     s.css.append(f"@keyframes {bob}{{0%,100%{{transform:translateY(0) rotate(0)}}25%{{transform:translateY(1.5px) rotate(-1.2deg)}}"
                  f"50%{{transform:translateY(0) rotate(0)}}75%{{transform:translateY(1.5px) rotate(1.2deg)}}}}"
@@ -1381,13 +1384,10 @@ def coder(theme: str) -> Svg:
     s.css.append(f"@keyframes {lg}{{0%,100%{{opacity:.55}}50%{{opacity:1}}}}.{lg}{{animation:{lg} 2.6s ease-in-out infinite}}")
     s.add(f'<g class="{lg} loop"><circle cx="{cx}" cy="239" r="16" fill="{c["accent"]}" fill-opacity=".14"/>'
           + s.text(cx, 244, "</>", "JB5", 14, "accent", anchor="middle") + "</g>")
-    # typing hands on the keyboard edge
-    for side in (-1, 1):
-        ty = s.uid("type")
-        s.css.append(f"@keyframes {ty}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-3px)}}}}"
-                     f".{ty}{{animation:{ty} .32s ease-in-out {0 if side < 0 else .16}s infinite}}")
-        s.add(f'<g class="{ty} loop"><ellipse cx="{cx + side * 66}" cy="273" rx="11" ry="6.5" fill="{skin}"/>'
-              f'<path d="M{cx + side * 66 - 6} 271 v4 M{cx + side * 66} 270 v5 M{cx + side * 66 + 6} 271 v4" stroke="{skin2}" stroke-width="1.2" stroke-linecap="round"/></g>')
+    # keyboard light spilling from under the lid while she types
+    kl = s.uid("keys")
+    s.css.append(f"@keyframes {kl}{{0%,100%{{opacity:.25}}50%{{opacity:.7}}}}.{kl}{{animation:{kl} .68s ease-in-out infinite}}")
+    s.add(f'<rect class="{kl} loop" x="{cx - 70}" y="271" width="140" height="2" rx="1" fill="{c["accent"]}"/>')
     return s
 
 
