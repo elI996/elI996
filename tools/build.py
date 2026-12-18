@@ -1193,9 +1193,174 @@ def education(theme: str) -> Svg:
     return s
 
 
+# ---------------------------------------------------------------- coder scene
+
+def coder(theme: str) -> Svg:
+    s = Svg("coder", 330, theme, "Illustration: a girl with black curly hair and round glasses coding on a laptop, with a code window, coffee and a plant")
+    c = s.c
+    dark = theme == "dark"
+    skin, skin2 = "#f7dccb", "#e9bea3"
+    hair, hair_line = "#141416", ("#34363d" if dark else "#3a3c42")
+    sweater, sweater2 = ("#1f8a63", "#176c4d") if dark else ("#2aa476", "#1f8a63")
+    lap, lap2 = ("#2b2e35", "#3a3e46") if dark else ("#d5d9df", "#e6e9ed")
+    s.frame()
+    s.aurora([(440, 150, 120, "accent", 30), (160, 260, 90, "teal", 40), (760, 90, 90, "blue", -40)])
+    pid, mid = s.uid("dots"), s.uid("mask")
+    s.defs.append(f'<pattern id="{pid}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{c["dot"]}"/></pattern>')
+    s.defs.append(f'<radialGradient id="{mid}g" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'
+                  f'<mask id="{mid}"><rect width="{W}" height="{s.h}" fill="url(#{mid}g)"/></mask>')
+    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{s.h - 2}" rx="15" fill="url(#{pid})" mask="url(#{mid})"/>')
+    s.glow_border(10)
+
+    # terminal caption + status pill
+    s.t(32, 38, "~/elham $ npm run dev", "JB4", 12, "subtle", cls="rise")
+    cw_ = measure("~/elham $ npm run dev", "JB4", 12)
+    s.add(f'<rect class="blink" x="{34 + cw_:.1f}" y="27" width="7" height="14" rx="1" fill="{c["accent"]}"/>')
+    st = s.uid("st")
+    s.css.append(f"@keyframes {st}a{{0%,45%{{opacity:1}}50%,95%{{opacity:0}}100%{{opacity:1}}}}"
+                 f"@keyframes {st}b{{0%,45%{{opacity:0}}50%,95%{{opacity:1}}100%{{opacity:0}}}}"
+                 f".{st}a{{animation:{st}a 7s ease infinite}}.{st}b{{opacity:0;animation:{st}b 7s ease infinite}}")
+    for k, (lab, tone) in enumerate([("compiling…", "subtle"), ("ready · 0 errors", "accent")]):
+        lw = measure(lab, "JB5", 10.5) + 30
+        s.add(f'<g class="{st}{"ab"[k]} loop"><rect x="{W - 32 - lw:.1f}" y="22" width="{lw:.1f}" height="22" rx="11" '
+              f'fill="{c["accent"] if k else c["hair2"]}" fill-opacity="{.14 if k else .5}"/>'
+              f'<circle class="pulse" cx="{W - 32 - lw + 12:.1f}" cy="33" r="3" fill="{c[tone]}"/>'
+              f'{s.text(W - 32 - lw + 21, 37, lab, "JB5", 10.5, tone)}</g>')
+
+    # desk
+    s.add(f'<rect x="110" y="276" width="660" height="10" rx="5" fill="{c["hair2"]}"/>')
+    s.add(f'<ellipse cx="440" cy="292" rx="300" ry="6" fill="#000" fill-opacity="{.25 if dark else .06}"/>')
+
+    # plant (left), swaying
+    sw = s.uid("sway")
+    s.css.append(f"@keyframes {sw}{{0%,100%{{transform:rotate(-4deg)}}50%{{transform:rotate(4deg)}}}}"
+                 f".{sw}{{transform-box:fill-box;transform-origin:50% 100%;animation:{sw} 4.5s ease-in-out infinite}}")
+    s.add(f'<g class="{sw} loop">')
+    for ang, ln, dl in [(-38, 40, 0), (-12, 52, .4), (16, 46, .8), (40, 36, 1.2)]:
+        rad = math.radians(ang - 90)
+        ex, ey = 186 + ln * math.cos(rad), 246 + ln * math.sin(rad)
+        s.add(f'<path d="M186 246 Q{186 + ln * .2 * math.cos(rad) - 6:.1f} {246 + ln * .6 * math.sin(rad):.1f} {ex:.1f} {ey:.1f}" stroke="{sweater2}" stroke-width="2" fill="none"/>'
+              f'<ellipse cx="{ex:.1f}" cy="{ey:.1f}" rx="7" ry="13" transform="rotate({ang} {ex:.1f} {ey:.1f})" fill="{sweater}"/>')
+    s.add("</g>")
+    s.add(f'<path d="M168 246h36l-5 30h-26z" fill="{c["orange"]}" fill-opacity=".85"/><rect x="165" y="242" width="42" height="8" rx="3" fill="{c["orange"]}"/>')
+
+    # mug with steam
+    s.add(f'<rect x="246" y="240" width="30" height="36" rx="6" fill="{lap2 if dark else "#ffffff"}" stroke="{c["hair2"]}"/>'
+          f'<path d="M276 248c10 0 10 18 0 18" fill="none" stroke="{c["hair2"]}" stroke-width="3"/>'
+          f'<rect x="246" y="254" width="30" height="6" fill="{c["accent"]}" fill-opacity=".7"/>')
+    steam = s.uid("steam")
+    s.css.append(f"@keyframes {steam}{{0%{{transform:translateY(6px);opacity:0}}30%{{opacity:.8}}100%{{transform:translateY(-16px);opacity:0}}}}"
+                 f".{steam}{{animation:{steam} 3s ease-out infinite;opacity:0}}")
+    for k, sx in enumerate([254, 266]):
+        s.add(f'<path class="{steam} loop" style="animation-delay:{k * 1.4}s" d="M{sx} 234c-5-6 5-10 0-16s5-10 0-14" fill="none" '
+              f'stroke="{c["subtle"]}" stroke-width="2" stroke-linecap="round"/>')
+
+    # code window (right)
+    X, Y, WW, WH = 600, 62, 220, 212
+    s.add(f'<g class="rise" style="{d(.3)}"><rect x="{X}" y="{Y}" width="{WW}" height="{WH}" rx="12" fill="{c["surface2"]}" fill-opacity=".95" stroke="{c["hair2"]}"/>'
+          f'<path d="M{X} {Y + 28}h{WW}" stroke="{c["hair"]}"/>'
+          + "".join(f'<circle cx="{X + 14 + k * 11}" cy="{Y + 14}" r="3.5" fill="{c["hair2"]}"/>' for k in range(3))
+          + s.text(X + 52, Y + 18, "Dashboard.vue", "JB4", 10.5, "subtle"))
+    bars = [(0, 60, "blue"), (1, 92, "muted"), (2, 70, "accent"), (2, 104, "orange"), (1, 48, "muted"), (0, 40, "blue"),
+            (0, 76, "subtle"), (1, 120, "accent")]
+    nb = len(bars)
+    T = 8.0
+    for i, (ind, bw_, colr) in enumerate(bars):
+        by = Y + 44 + i * 16
+        bx = X + 28 + ind * 14
+        a0 = (0.4 + i * .45) / T * 100
+        cls = s.uid("bar")
+        s.css.append(f"@keyframes {cls}{{0%,{a0:.1f}%{{transform:scaleX(0)}}{a0 + 4:.1f}%,88%{{transform:scaleX(1)}}94%,100%{{transform:scaleX(0)}}}}"
+                     f".{cls}{{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);animation:{cls} {T}s cubic-bezier(.3,.7,.2,1) infinite}}"
+                     f"@media (prefers-reduced-motion:reduce){{.{cls}{{transform:none!important}}}}")
+        s.add(s.text(X + 16, by + 6, str(i + 1), "JB4", 8.5, "tert", anchor="end"))
+        s.add(f'<rect class="{cls} loop" x="{bx}" y="{by}" width="{bw_}" height="7" rx="3.5" fill="{c[colr]}" fill-opacity=".85"/>')
+    ok = s.uid("ok")
+    s.css.append(f"@keyframes {ok}{{0%,52%{{opacity:0;transform:translateY(6px)}}58%,86%{{opacity:1;transform:none}}92%,100%{{opacity:0}}}}"
+                 f".{ok}{{opacity:0;animation:{ok} {T}s ease infinite}}")
+    tl = measure("✓ build passed", "JB5", 10)
+    s.add(f'<g class="{ok} loop"><rect x="{X + WW - tl - 34:.1f}" y="{Y + WH - 30}" width="{tl + 20:.1f}" height="20" rx="10" fill="{c["accent"]}" fill-opacity=".16" '
+          f'stroke="{c["accent"]}" stroke-opacity=".5"/>{s.text(X + WW - tl - 24, Y + WH - 16, "✓ build passed", "JB5", 10, "accent")}</g></g>')
+
+    # floating code glyphs
+    fl = s.uid("float")
+    s.css.append(f"@keyframes {fl}{{0%{{transform:translateY(10px);opacity:0}}20%{{opacity:.9}}80%{{opacity:.9}}100%{{transform:translateY(-26px);opacity:0}}}}"
+                 f".{fl}{{animation:{fl} 5s ease-in-out infinite;opacity:0}}")
+    for k, (gx, gy, g) in enumerate([(318, 116, "</>"), (540, 98, "{ }"), (350, 60, "=>"), (562, 252, "v-for"), (300, 196, "( )")]):
+        s.add(f'<g class="{fl} loop" style="animation-delay:{k * 1.0:.1f}s">{s.text(gx, gy, g, "JB5", 13, "accent", anchor="middle")}</g>')
+
+    # --- the girl
+    cx, hy = 440, 140
+    s.add(f'<circle cx="{cx}" cy="{hy - 2}" r="80" fill="{c["accent"]}" fill-opacity="{.10 if dark else .07}"/>')
+    # neck + torso + arms (the laptop is drawn over the arms)
+    s.add(f'<rect x="{cx - 9}" y="{hy + 34}" width="18" height="30" rx="7" fill="{skin2}"/>')
+    s.add(f'<path d="M{cx - 70} 280 C{cx - 70} 238 {cx - 50} 210 {cx - 22} 204 L{cx + 22} 204 C{cx + 50} 210 {cx + 70} 238 {cx + 70} 280 Z" fill="{sweater}"/>')
+    s.add(f'<path d="M{cx - 20} 204 Q{cx} 220 {cx + 20} 204" fill="none" stroke="{sweater2}" stroke-width="5" stroke-linecap="round"/>')
+    for side in (-1, 1):
+        s.add(f'<path d="M{cx + side * 46} 214 Q{cx + side * 78} 238 {cx + side * 72} 270" fill="none" stroke="{sweater}" stroke-width="18" stroke-linecap="round"/>')
+    bob = s.uid("bob")
+    s.css.append(f"@keyframes {bob}{{0%,100%{{transform:translateY(0) rotate(0)}}25%{{transform:translateY(1.5px) rotate(-1.2deg)}}"
+                 f"50%{{transform:translateY(0) rotate(0)}}75%{{transform:translateY(1.5px) rotate(1.2deg)}}}}"
+                 f".{bob}{{transform-origin:{cx}px {hy + 40}px;animation:{bob} 2.4s ease-in-out infinite}}")
+    s.add(f'<g class="{bob} loop">')
+    # hair: a short, soft, wavy bob that ends at the jaw
+    s.add(f'<path d="M{cx - 50} {hy + 38} C{cx - 64} {hy - 8} {cx - 48} {hy - 58} {cx} {hy - 60} '
+          f'C{cx + 48} {hy - 58} {cx + 64} {hy - 8} {cx + 50} {hy + 38} Q{cx} {hy + 50} {cx - 50} {hy + 38} Z" fill="{hair}"/>')
+    random.seed(5)
+    bumps = [(cx + 50 * math.cos(math.radians(a)), hy - 6 + 50 * math.sin(math.radians(a)), random.uniform(12, 14.5)) for a in range(160, 381, 22)]
+    bumps += [(cx - 47, hy + 32, 11), (cx + 47, hy + 32, 11), (cx - 38, hy + 42, 9), (cx + 38, hy + 42, 9)]
+    for i, (px, py, r) in enumerate(bumps):
+        bc = s.uid("curl")
+        s.css.append(f"@keyframes {bc}{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.05)}}}}"
+                     f".{bc}{{transform-box:fill-box;transform-origin:50% 50%;animation:{bc} {2.2 + (i % 4) * .4:.2f}s ease-in-out {(i % 5) * .25:.2f}s infinite}}")
+        s.add(f'<circle class="{bc} loop" cx="{px:.1f}" cy="{py:.1f}" r="{r:.1f}" fill="{hair}"/>')
+    # a few soft wave highlights
+    for path in [f"M{cx - 44} {hy - 20} q-6 14 2 26 q6 10 -2 22", f"M{cx + 44} {hy - 20} q6 14 -2 26 q-6 10 2 22",
+                 f"M{cx - 18} {hy - 52} q-10 6 -14 16", f"M{cx + 20} {hy - 52} q10 6 14 16"]:
+        s.add(f'<path d="{path}" fill="none" stroke="{hair_line}" stroke-width="2" stroke-linecap="round" stroke-opacity=".9"/>')
+    # face
+    s.add(f'<ellipse cx="{cx}" cy="{hy + 4}" rx="34" ry="39" fill="{skin}"/>')
+    s.add(f'<ellipse cx="{cx}" cy="{hy + 28}" rx="24" ry="12" fill="{skin2}" fill-opacity=".22"/>')
+    # side-swept fringe and one loose curl by the temple
+    s.add(f'<path d="M{cx - 37} {hy - 2} C{cx - 36} {hy - 42} {cx + 8} {hy - 46} {cx + 37} {hy - 10} '
+          f'C{cx + 22} {hy - 24} {cx - 2} {hy - 26} {cx - 18} {hy - 12} C{cx - 26} {hy - 6} {cx - 31} {hy + 2} {cx - 37} {hy - 2} Z" fill="{hair}"/>')
+    s.add(f'<path d="M{cx - 30} {hy - 24} q-12 10 -4 22 q6 8 -2 16" fill="none" stroke="{hair}" stroke-width="5" stroke-linecap="round"/>')
+    s.add(f'<path d="M{cx - 6} {hy - 38} q14 -2 26 12" fill="none" stroke="{hair_line}" stroke-width="1.8" stroke-linecap="round"/>')
+    # brows, eyes (blinking, with lashes), blush, nose, smile
+    s.add(f'<path d="M{cx - 21} {hy - 6} q8 -4 14 -1 M{cx + 7} {hy - 7} q6 -3 14 1" fill="none" stroke="{hair}" stroke-width="2.3" stroke-linecap="round"/>')
+    bl = s.uid("blink")
+    s.css.append(f"@keyframes {bl}{{0%,90%,100%{{transform:scaleY(1)}}94%{{transform:scaleY(.1)}}}}"
+                 f".{bl}{{transform-box:fill-box;transform-origin:50% 50%;animation:{bl} 4.2s ease-in-out infinite}}")
+    for side, ex in ((-1, cx - 13), (1, cx + 13)):
+        s.add(f'<g class="{bl} loop"><ellipse cx="{ex}" cy="{hy + 5}" rx="3.6" ry="4.6" fill="#2a1d14"/>'
+              f'<circle cx="{ex + 1.3}" cy="{hy + 3.3}" r="1.2" fill="#fff"/>'
+              f'<path d="M{ex + side * 3} {hy + 1} l{side * 3} -2.5" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/></g>')
+    s.add(f'<circle cx="{cx - 21}" cy="{hy + 18}" r="5.5" fill="#f29b9b" fill-opacity=".4"/><circle cx="{cx + 21}" cy="{hy + 18}" r="5.5" fill="#f29b9b" fill-opacity=".4"/>')
+    s.add(f'<path d="M{cx} {hy + 9} q-2 6 1 8" fill="none" stroke="{skin2}" stroke-width="1.8" stroke-linecap="round"/>')
+    s.add(f'<path d="M{cx - 8} {hy + 24} q8 7 16 0" fill="none" stroke="#c0605a" stroke-width="2.2" stroke-linecap="round"/>')
+    s.add("</g>")
+    s.add(f'<ellipse class="pulse" style="animation-duration:3.6s" cx="{cx}" cy="{hy + 70}" rx="70" ry="26" fill="{c["accent"]}" fill-opacity=".08"/>')
+
+    # laptop (back of the lid faces us)
+    s.add(f'<rect x="{cx - 80}" y="206" width="160" height="66" rx="8" fill="{lap}" stroke="{lap2}" stroke-width="1.5"/>')
+    s.add(f'<rect x="{cx - 92}" y="270" width="184" height="7" rx="3.5" fill="{lap2}"/>')
+    lg = s.uid("logo")
+    s.css.append(f"@keyframes {lg}{{0%,100%{{opacity:.55}}50%{{opacity:1}}}}.{lg}{{animation:{lg} 2.6s ease-in-out infinite}}")
+    s.add(f'<g class="{lg} loop"><circle cx="{cx}" cy="239" r="16" fill="{c["accent"]}" fill-opacity=".14"/>'
+          + s.text(cx, 244, "</>", "JB5", 14, "accent", anchor="middle") + "</g>")
+    # typing hands on the keyboard edge
+    for side in (-1, 1):
+        ty = s.uid("type")
+        s.css.append(f"@keyframes {ty}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-3px)}}}}"
+                     f".{ty}{{animation:{ty} .32s ease-in-out {0 if side < 0 else .16}s infinite}}")
+        s.add(f'<g class="{ty} loop"><ellipse cx="{cx + side * 66}" cy="273" rx="11" ry="6.5" fill="{skin}"/>'
+              f'<path d="M{cx + side * 66 - 6} 271 v4 M{cx + side * 66} 270 v5 M{cx + side * 66 + 6} 271 v4" stroke="{skin2}" stroke-width="1.2" stroke-linecap="round"/></g>')
+    return s
+
+
 # ---------------------------------------------------------------- main
 
-CARDS = [hero, about, mci, projects, earlier, toolbox, timeline, strengths, references, education, contact]
+CARDS = [coder, hero, about, mci, projects, earlier, toolbox, timeline, strengths, references, education, contact]
 
 if __name__ == "__main__":
     for theme in THEMES:

@@ -1,4 +1,9 @@
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/coder.svg">
+  <img alt="Illustration: a girl with short black curly hair coding on a laptop, next to a code window, a coffee mug and a plant" src="assets/light/coder.svg" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg">
   <img alt="Elham Jafari, Senior Front-End Developer, MCI 2022–2026" src="assets/light/hero.svg" width="100%">
 </picture>
