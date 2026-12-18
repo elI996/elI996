@@ -1,24 +1,26 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg">
-  <img alt="Elham Jafari, Senior Front-End Developer" src="assets/light/hero.svg" width="100%">
+  <img alt="Elham Jafari, Senior Front-End Developer, MCI 2022–2026" src="assets/light/hero.svg" width="100%">
 </picture>
 
-### Hi, I'm Elham 👋
-
-Senior front-end developer with **9 years** of building and maintaining web applications.
-For the last four (**May 2022 – Sep 2026**) I was at **MCI**, building and maintaining the internal OSS/BSS support systems the operator's support teams use every day: I built **iPanel** and **ALV** from the first line of code and owned the **SDM** legacy system.
-
-I specialize in the **Vue.js** ecosystem: modernizing legacy systems, building data-heavy dashboards, and integrating with Java/Spring Boot and Laravel back ends over REST APIs.
-Largely self-taught, I'm comfortable owning a product from the first commit through long-term maintenance, and teammates know me for high-quality, low-bug delivery.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg">
+  <img alt="About Elham: senior front-end developer with 9 years of experience; at MCI (May 2022 – Sep 2026) built the OSS/BSS support systems used by the operator's support teams, built iPanel and ALV from the first line of code and owned the SDM legacy system; specializes in Vue.js, legacy modernization, data-heavy dashboards and Java/Spring Boot and Laravel back ends over REST; largely self-taught, known for high-quality, low-bug delivery" src="assets/light/about.svg" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/mci.svg">
-  <img alt="Spotlight on MCI, 2022 to 2026: built iPanel and ALV from the first line of code, owned SDM, ticketing dashboards for operator support teams, Vue 3 front ends talking to Java/Spring Boot and Laravel back ends" src="assets/light/mci.svg" width="100%">
+  <img alt="Spotlight on MCI, 2022–2026: built iPanel and ALV from the first line of code, owned SDM, ticketing dashboards for operator support teams, UX improvements from operator feedback, production monitoring, Vue 3 front ends talking to Java/Spring Boot and Laravel back ends" src="assets/light/mci.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg">
-  <img alt="Key projects at MCI: iPanel (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
+  <img alt="Key projects at MCI: iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/earlier.svg">
+  <img alt="Before MCI: Front-End Developer at Alvan Digital Marketing (Apr 2021 – Mar 2022), custom web services for clients including Ofogh Kourosh, Pegah and Versatile and SPAs for ad campaigns; startups and freelance (Sep 2017 – Dec 2020): Zanbagh Sepid Pasargad for one year, Medtouriran at the Sharif University accelerator for 10 months, The Core and independent clients" src="assets/light/earlier.svg" width="100%">
 </picture>
 
 <picture>
@@ -28,54 +30,27 @@ Largely self-taught, I'm comfortable owning a product from the first commit thro
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/timeline.svg">
-  <img alt="Experience timeline from 2017 to 2026" src="assets/light/timeline.svg" width="100%">
+  <img alt="Experience timeline 2014–2026: B.Sc. 2014–2020, startups and freelance 2017–2020, Alvan Digital Marketing 2021–2022, Senior Front-End Developer at MCI 2022–2026" src="assets/light/timeline.svg" width="100%">
 </picture>
 
-<details>
-<summary><b>Experience in detail</b></summary>
-
-#### Senior Front-End Developer · MCI, Tehran · May 2022 – Sep 2026
-- Developed and maintained internal OSS/BSS support systems, including legacy applications and new ticketing dashboards for the operator's support teams.
-- Built the **iPanel** and **ALV** platforms from initial development through maintenance, and owned maintenance of the **SDM** legacy system.
-- Improved the UX of existing tools based on operator feedback; monitored production and resolved reported issues.
-- Worked closely with designers and Java/Spring Boot and Laravel back-end engineers through RESTful APIs.
-- *Stack:* Vue 3, Nuxt, Pinia, Quasar, Vuetify, AG Grid, Tailwind CSS, Bootstrap, jQuery, Keycloak
-
-#### Front-End Developer · Alvan Digital Marketing, Tehran · Apr 2021 – Mar 2022
-- Developed and maintained custom web services for clients including Ofogh Kourosh, Pegah and Versatile.
-- Built single-page applications (SPAs) for tailored advertising campaigns.
-
-#### Front-End Developer · Startups & Freelance, Tehran · Sep 2017 – Dec 2020
-- **Zanbagh Sepid Pasargad (ZSP)**: full-time front-end developer for one year.
-- **Medtouriran**: medical-tourism startup at the Sharif University accelerator; full-time for 10 months.
-- **The Core** and several independent client projects as a freelancer.
-
-</details>
-
-### Strengths
-
-| | |
-|---|---|
-| 🧩 Problem solving & debugging | ⚡ Fast, self-directed learner |
-| 🤝 Collaboration with design & back end | 🎯 Decision-making under pressure |
-| 🧑‍🏫 Mentoring & knowledge sharing | 🛡️ Ownership & accountability |
-| 🔁 Scrum / agile teamwork | |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/strengths.svg">
+  <img alt="Strengths: problem solving and debugging, fast self-directed learner, collaboration with design and back end, decision-making under pressure, mentoring and knowledge sharing, ownership and accountability, Scrum/agile teamwork" src="assets/light/strengths.svg" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/references.svg">
-  <img alt="References from two back-end engineers praising technical knowledge, work quality and low-bug delivery" src="assets/light/references.svg" width="100%">
+  <img alt="References: Elham Salehi, Back-End Engineer at MCI, and Shahrouz Farhad, Back-End Engineer (PHP/Laravel), praise her technical knowledge, work quality and low-bug delivery" src="assets/light/references.svg" width="100%">
 </picture>
 
-### Education & languages
-
-- **B.Sc. in Electrical Engineering, Electronics**, Elm-o-Farhang University, Tehran (2014 – 2020)
-- **Persian**, native · **English**, upper-intermediate
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/education.svg">
+  <img alt="Education: B.Sc. in Electrical Engineering, Electronics, Elm-o-Farhang University, Tehran, 2014–2020. Languages: Persian (native), English (upper-intermediate)" src="assets/light/education.svg" width="100%">
+</picture>
 
 <a href="mailto:ejafari27@gmail.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/contact.svg">
-    <img alt="Email Elham: ejafari27@gmail.com" src="assets/light/contact.svg" width="100%">
-  </picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/contact.svg">
+  <img alt="Email Elham: ejafari27@gmail.com" src="assets/light/contact.svg" width="100%">
+</picture>
 </a>
-
-<sub>Cards are animated SVGs generated by <code>tools/build.py</code> (fonts: Geist and JetBrains Mono, SIL OFL 1.1).</sub>
