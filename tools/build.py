@@ -1303,28 +1303,52 @@ def coder(theme: str) -> Svg:
                  f"50%{{transform:translateY(0) rotate(0)}}75%{{transform:translateY(1.5px) rotate(1.2deg)}}}}"
                  f".{bob}{{transform-origin:{cx}px {hy + 40}px;animation:{bob} 2.4s ease-in-out infinite}}")
     s.add(f'<g class="{bob} loop">')
-    # hair: a short, soft, wavy bob that ends at the jaw
-    s.add(f'<path d="M{cx - 50} {hy + 38} C{cx - 64} {hy - 8} {cx - 48} {hy - 58} {cx} {hy - 60} '
-          f'C{cx + 48} {hy - 58} {cx + 64} {hy - 8} {cx + 50} {hy + 38} Q{cx} {hy + 50} {cx - 50} {hy + 38} Z" fill="{hair}"/>')
-    random.seed(5)
-    bumps = [(cx + 50 * math.cos(math.radians(a)), hy - 6 + 50 * math.sin(math.radians(a)), random.uniform(12, 14.5)) for a in range(160, 381, 22)]
-    bumps += [(cx - 47, hy + 32, 11), (cx + 47, hy + 32, 11), (cx - 38, hy + 42, 9), (cx + 38, hy + 42, 9)]
-    for i, (px, py, r) in enumerate(bumps):
-        bc = s.uid("curl")
-        s.css.append(f"@keyframes {bc}{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.05)}}}}"
-                     f".{bc}{{transform-box:fill-box;transform-origin:50% 50%;animation:{bc} {2.2 + (i % 4) * .4:.2f}s ease-in-out {(i % 5) * .25:.2f}s infinite}}")
-        s.add(f'<circle class="{bc} loop" cx="{px:.1f}" cy="{py:.1f}" r="{r:.1f}" fill="{hair}"/>')
-    # a few soft wave highlights
-    for path in [f"M{cx - 44} {hy - 20} q-6 14 2 26 q6 10 -2 22", f"M{cx + 44} {hy - 20} q6 14 -2 26 q-6 10 2 22",
-                 f"M{cx - 18} {hy - 52} q-10 6 -14 16", f"M{cx + 20} {hy - 52} q10 6 14 16"]:
-        s.add(f'<path d="{path}" fill="none" stroke="{hair_line}" stroke-width="2" stroke-linecap="round" stroke-opacity=".9"/>')
+    # hair: one solid crown (no gaps) with a softly wavy edge
+    pts = []
+    for k in range(0, 41):
+        t = math.pi + k / 40 * math.pi
+        rr = 1 + .045 * math.sin(k * 1.9)
+        pts.append((cx + 52 * rr * math.cos(t), hy - 4 + 58 * rr * math.sin(t)))
+    crown = "M" + " L".join(f"{x_:.1f} {y_:.1f}" for x_, y_ in pts) + f" L{cx + 50} {hy + 12} L{cx - 50} {hy + 12} Z"
+    s.add(f'<path d="{crown}" fill="{hair}" stroke="{hair}" stroke-width="6" stroke-linejoin="round"/>')
+    # curly locks that start at the ears and fall beside the face
+    for side in (-1, 1):
+        lk = s.uid("lock")
+        ox_, oy_ = cx + side * 40, hy - 2
+        s.css.append(f"@keyframes {lk}{{0%,100%{{transform:rotate(0)}}50%{{transform:rotate({side * 2.5}deg)}}}}"
+                     f".{lk}{{transform-origin:{ox_}px {oy_}px;animation:{lk} 3.2s ease-in-out infinite}}")
+        edge = []
+        for j in range(9):
+            yy = hy - 8 + j * 6.5
+            edge.append((cx + side * (55 + 4 * math.sin(j * 1.7)), yy))
+        body = (f"M{cx + side * 30} {hy - 14} " + " ".join(f"L{x_:.1f} {y_:.1f}" for x_, y_ in edge)
+                + f" Q{cx + side * 54} {hy + 54} {cx + side * 40} {hy + 52} Q{cx + side * 30} {hy + 46} {cx + side * 31} {hy + 20} Z")
+        g = [f'<g class="{lk} loop"><path d="{body}" fill="{hair}" stroke="{hair}" stroke-width="5" stroke-linejoin="round"/>']
+        rings = [(cx + side * 57, hy + 2, 10), (cx + side * 59, hy + 20, 10.5), (cx + side * 55, hy + 38, 10),
+                 (cx + side * 45, hy + 50, 9.5), (cx + side * 34, hy + 48, 8)]
+        for i, (px, py, r) in enumerate(rings):
+            bc = s.uid("ring")
+            s.css.append(f"@keyframes {bc}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(1.8px)}}}}"
+                         f".{bc}{{animation:{bc} {1.8 + i * .3:.1f}s ease-in-out {i * .2:.1f}s infinite}}")
+            g.append(f'<g class="{bc} loop"><circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{hair}"/>'
+                     f'<path d="M{px - side * r * .45:.1f} {py - r * .2:.1f} a{r * .42:.1f} {r * .42:.1f} 0 1 {1 if side > 0 else 0} {side * r * .6:.1f} {r * .35:.1f}" '
+                     f'fill="none" stroke="{hair_line}" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".8"/></g>')
+        g.append("</g>")
+        s.add("".join(g))
+    # crown curl texture
+    for px, py in [(cx - 30, hy - 44), (cx + 2, hy - 54), (cx + 32, hy - 42), (cx - 46, hy - 18), (cx + 46, hy - 18)]:
+        s.add(f'<path d="M{px - 5} {py} a5 5 0 1 1 6 4" fill="none" stroke="{hair_line}" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".8"/>')
     # face
     s.add(f'<ellipse cx="{cx}" cy="{hy + 4}" rx="34" ry="39" fill="{skin}"/>')
     s.add(f'<ellipse cx="{cx}" cy="{hy + 28}" rx="24" ry="12" fill="{skin2}" fill-opacity=".22"/>')
+    for side in (-1, 1):
+        s.add(f'<ellipse cx="{cx + side * 33}" cy="{hy + 8}" rx="5.5" ry="8.5" fill="{skin}"/>'
+              f'<path d="M{cx + side * 33} {hy + 4} q{side * 2.5} 3 0 7" fill="none" stroke="{skin2}" stroke-width="1.4" stroke-linecap="round"/>'
+              f'<circle class="pulse" cx="{cx + side * 33}" cy="{hy + 17}" r="2" fill="{c["accent"]}"/>')
     # side-swept fringe and one loose curl by the temple
     s.add(f'<path d="M{cx - 37} {hy - 2} C{cx - 36} {hy - 42} {cx + 8} {hy - 46} {cx + 37} {hy - 10} '
           f'C{cx + 22} {hy - 24} {cx - 2} {hy - 26} {cx - 18} {hy - 12} C{cx - 26} {hy - 6} {cx - 31} {hy + 2} {cx - 37} {hy - 2} Z" fill="{hair}"/>')
-    s.add(f'<path d="M{cx - 30} {hy - 24} q-12 10 -4 22 q6 8 -2 16" fill="none" stroke="{hair}" stroke-width="5" stroke-linecap="round"/>')
+    s.add(f'<path d="M{cx + 37} {hy - 10} Q{cx + 40} {hy - 2} {cx + 38} {hy + 2} L{cx + 44} {hy - 6} Z" fill="{hair}"/>')
     s.add(f'<path d="M{cx - 6} {hy - 38} q14 -2 26 12" fill="none" stroke="{hair_line}" stroke-width="1.8" stroke-linecap="round"/>')
     # brows, eyes (blinking, with lashes), blush, nose, smile
     s.add(f'<path d="M{cx - 21} {hy - 6} q8 -4 14 -1 M{cx + 7} {hy - 7} q6 -3 14 1" fill="none" stroke="{hair}" stroke-width="2.3" stroke-linecap="round"/>')
