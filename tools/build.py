@@ -1308,7 +1308,7 @@ def coder(theme: str) -> Svg:
     for k in range(0, 41):
         t = math.pi + k / 40 * math.pi
         rr = 1 + .045 * math.sin(k * 1.9)
-        pts.append((cx + 52 * rr * math.cos(t), hy - 4 + 58 * rr * math.sin(t)))
+        pts.append((cx + 47 * rr * math.cos(t), hy - 4 + 53 * rr * math.sin(t)))
     crown = "M" + " L".join(f"{x_:.1f} {y_:.1f}" for x_, y_ in pts) + f" L{cx + 50} {hy + 12} L{cx - 50} {hy + 12} Z"
     s.add(f'<path d="{crown}" fill="{hair}" stroke="{hair}" stroke-width="6" stroke-linejoin="round"/>')
     # curly locks that start at the ears and fall beside the face
@@ -1345,20 +1345,20 @@ def coder(theme: str) -> Svg:
         s.add(f'<ellipse cx="{cx + side * 33}" cy="{hy + 8}" rx="5.5" ry="8.5" fill="{skin}"/>'
               f'<path d="M{cx + side * 33} {hy + 4} q{side * 2.5} 3 0 7" fill="none" stroke="{skin2}" stroke-width="1.4" stroke-linecap="round"/>'
               f'<circle class="pulse" cx="{cx + side * 33}" cy="{hy + 17}" r="2" fill="{c["accent"]}"/>')
-    # full hair cap over the top of the face, with a soft side-part hairline (no skin shows above it)
-    s.add(f'<path d="M{cx - 40} {hy + 4} C{cx - 42} {hy - 54} {cx + 42} {hy - 54} {cx + 40} {hy + 4} '
-          f'C{cx + 34} {hy - 10} {cx + 20} {hy - 20} {cx + 4} {hy - 17} C{cx - 10} {hy - 24} {cx - 28} {hy - 16} {cx - 40} {hy + 4} Z" fill="{hair}"/>')
-    # curly bangs: a row of little ringlets along the hairline
     shine = "#3b3e47" if dark else "#45484f"
-    for i, (px, py, r) in enumerate([(cx - 33, hy - 6, 7.5), (cx - 23, hy - 14, 8), (cx - 11, hy - 18, 8), (cx + 2, hy - 16, 7.5),
-                                      (cx + 14, hy - 18, 8), (cx + 26, hy - 13, 8), (cx + 34, hy - 4, 7.5)]):
-        bg_ = s.uid("bang")
-        s.css.append(f"@keyframes {bg_}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(1.2px)}}}}"
-                     f".{bg_}{{animation:{bg_} {1.6 + (i % 3) * .3:.1f}s ease-in-out {i * .15:.2f}s infinite}}")
-        s.add(f'<g class="{bg_} loop"><circle cx="{px}" cy="{py}" r="{r}" fill="{hair}"/>'
-              f'<path d="M{px - r * .45:.1f} {py:.1f} a{r * .42:.1f} {r * .42:.1f} 0 1 1 {r * .55:.1f} {r * .38:.1f}" fill="none" stroke="{shine}" stroke-width="1.5" stroke-linecap="round"/></g>')
-    # glossy shine on the crown
-    s.add(f'<path d="M{cx - 26} {hy - 40} q14 -12 30 -8" fill="none" stroke="{shine}" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".8"/>')
+    # hair over the top of the head with a side part and one soft swoop; the forehead stays visible
+    s.add(f'<path d="M{cx - 40} {hy + 4} C{cx - 42} {hy - 52} {cx + 42} {hy - 52} {cx + 40} {hy + 4} '
+          f'C{cx + 37} {hy - 14} {cx + 26} {hy - 30} {cx + 12} {hy - 32} '
+          f'C{cx - 2} {hy - 22} {cx - 22} {hy - 20} {cx - 33} {hy - 8} L{cx - 40} {hy + 4} Z" fill="{hair}"/>')
+    s.add(f'<path d="M{cx + 10} {hy - 40} C{cx - 2} {hy - 30} {cx - 18} {hy - 28} {cx - 28} {hy - 18}" fill="none" stroke="{shine}" stroke-width="1.6" stroke-linecap="round"/>')
+    # one small ringlet at each temple
+    for side in (-1, 1):
+        tr = s.uid("temple")
+        s.css.append(f"@keyframes {tr}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(1.5px)}}}}"
+                     f".{tr}{{animation:{tr} 2.2s ease-in-out {(.4 if side > 0 else 0)}s infinite}}")
+        tx = cx + side * 35
+        s.add(f'<path class="{tr} loop" d="M{tx} {hy - 6} c{side * -5} 4 {side * 4} 8 0 12 c{side * -4} 4 {side * 3} 8 {side * 1} 11" '
+              f'fill="none" stroke="{hair}" stroke-width="3.2" stroke-linecap="round"/>')
     # brows, eyes (blinking, with lashes), blush, nose, smile
     s.add(f'<path d="M{cx - 21} {hy - 6} q8 -4 14 -1 M{cx + 7} {hy - 7} q6 -3 14 1" fill="none" stroke="{hair}" stroke-width="2.3" stroke-linecap="round"/>')
     bl = s.uid("blink")
