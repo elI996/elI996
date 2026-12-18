@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/coder.svg">
-  <img alt="Illustration: a girl with short black curly hair coding on a laptop, next to a code window, a coffee mug and a plant" src="assets/light/coder.svg" width="100%"
+  <img alt="Illustration: a girl with short black curly hair coding on a laptop, next to a code window, a coffee mug and a plant" src="assets/light/coder.svg" width="100%">
 </picture>
 
 <picture>
