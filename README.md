@@ -5,27 +5,27 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg">
-  <img alt="Elham Jafari, Senior Front-End Developer, MCI 2022–2026" src="assets/light/hero.svg" width="100%">
+  <img alt="Elham Jafari, Senior Front-End Developer, MCI (Hamrahe Aval) 2022–2026" src="assets/light/hero.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg">
-  <img alt="About Elham: senior front-end developer with 9 years of experience; at MCI (May 2022 – Sep 2026) built the OSS/BSS support systems used by the operator's support teams, built iPanel and ALV from the first line of code and owned the SDM legacy system; specializes in Vue.js, legacy modernization, data-heavy dashboards and Java/Spring Boot and Laravel back ends over REST; largely self-taught, known for high-quality, low-bug delivery" src="assets/light/about.svg" width="100%">
+  <img alt="About Elham: senior front-end developer with 9 years of experience; at MCI (Hamrahe Aval) (May 2022 – Sep 2026) built the OSS/BSS support systems used by the operator's support teams, built iPanel and ALV from the first line of code and owned the SDM legacy system; specializes in Vue.js, legacy modernization, data-heavy dashboards and Java/Spring Boot and Laravel back ends over REST; largely self-taught, known for high-quality, low-bug delivery" src="assets/light/about.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/mci.svg">
-  <img alt="Spotlight on MCI, 2022–2026: built iPanel and ALV from the first line of code, owned SDM, ticketing dashboards for operator support teams, UX improvements from operator feedback, production monitoring, Vue 3 front ends talking to Java/Spring Boot and Laravel back ends" src="assets/light/mci.svg" width="100%">
+  <img alt="Spotlight on MCI (Hamrahe Aval), 2022–2026: built iPanel and ALV from the first line of code, owned SDM, ticketing dashboards for operator support teams, UX improvements from operator feedback, production monitoring, Vue 3 front ends talking to Java/Spring Boot and Laravel back ends" src="assets/light/mci.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg">
-  <img alt="Key projects at MCI: iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
+  <img alt="Key projects at MCI (Hamrahe Aval): iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/earlier.svg">
-  <img alt="Before MCI: Front-End Developer at Alvan Digital Marketing (Apr 2021 – Mar 2022), custom web services for clients including Ofogh Kourosh, Pegah and Versatile and SPAs for ad campaigns; startups and freelance (Sep 2017 – Dec 2020): Zanbagh Sepid Pasargad for one year, Medtouriran at the Sharif University accelerator for 10 months, The Core and independent clients" src="assets/light/earlier.svg" width="100%">
+  <img alt="Before MCI (Hamrahe Aval): Front-End Developer at Alvan Digital Marketing (Apr 2021 – Mar 2022), custom web services for clients including Ofogh Kourosh, Pegah and Versatile and SPAs for ad campaigns; startups and freelance (Sep 2017 – Dec 2020): Zanbagh Sepid Pasargad for one year, Medtouriran at the Sharif University accelerator for 10 months, The Core and independent clients" src="assets/light/earlier.svg" width="100%">
 </picture>
 
 <picture>
@@ -35,7 +35,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/timeline.svg">
-  <img alt="Experience timeline 2014–2026: B.Sc. 2014–2020, startups and freelance 2017–2020, Alvan Digital Marketing 2021–2022, Senior Front-End Developer at MCI 2022–2026" src="assets/light/timeline.svg" width="100%">
+  <img alt="Experience timeline 2014–2026: B.Sc. 2014–2020, startups and freelance 2017–2020, Alvan Digital Marketing 2021–2022, Senior Front-End Developer at MCI (Hamrahe Aval) 2022–2026" src="assets/light/timeline.svg" width="100%">
 </picture>
 
 <picture>
@@ -45,7 +45,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/references.svg">
-  <img alt="References: Elham Salehi, Back-End Engineer at MCI, and Shahrouz Farhad, Back-End Engineer (PHP/Laravel), praise her technical knowledge, work quality and low-bug delivery" src="assets/light/references.svg" width="100%">
+  <img alt="References: Elham Salehi, Back-End Engineer at MCI (Hamrahe Aval), and Shahrouz Farhad, Back-End Engineer (PHP/Laravel), praise her technical knowledge, work quality and low-bug delivery" src="assets/light/references.svg" width="100%">
 </picture>
 
 <picture>

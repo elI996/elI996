@@ -231,7 +231,7 @@ def wrap(text: str, font: str, size: float, width: float) -> list[str]:
 # ---------------------------------------------------------------- hero
 
 PHRASES = [
-    "4 years at MCI, OSS/BSS tools",
+    "4 years at MCI (Hamrahe Aval)",
     "built iPanel & ALV from line one",
     "Vue 3 · Nuxt · Pinia · Quasar",
     "dashboards operators rely on",
@@ -285,7 +285,7 @@ def shimmer_text(s: Svg, x: float, y: float, text: str, font: str, size: float, 
 
 
 def hero(theme: str) -> Svg:
-    s = Svg("hero", 436, theme, "Elham Jafari, Senior Front-End Developer, MCI 2022 to 2026: Vue.js, operator dashboards, enterprise platforms")
+    s = Svg("hero", 436, theme, "Elham Jafari, Senior Front-End Developer, MCI (Hamrahe Aval) 2022 to 2026: Vue.js, operator dashboards, enterprise platforms")
     c = s.c
     s.frame()
     s.aurora([(700, 120, 120, "accent", 60), (820, 360, 110, "teal", -70), (560, 380, 90, "blue", 50), (90, 40, 70, "accent", 40)])
@@ -301,9 +301,9 @@ def hero(theme: str) -> Svg:
     eb = "SENIOR FRONT-END DEVELOPER"
     s.t(56, 64, eb, "JB5", 11.5, "subtle", ls=1.6, cls="rise")
     ex = 56 + measure(eb, "JB5", 11.5, 1.6) + 10
-    mw = measure("MCI 2022–2026", "JB5", 10.5, .6) + 16
+    mw = measure("MCI (Hamrahe Aval)", "JB5", 10.5, .6) + 16
     s.add(f'<g class="rise" style="{d(.1)}"><rect x="{ex:.1f}" y="51" width="{mw:.1f}" height="18" rx="9" fill="{c["accent"]}" fill-opacity=".13" '
-          f'stroke="{c["accent"]}" stroke-opacity=".45"/>{s.text(ex + 8, 64, "MCI 2022–2026", "JB5", 10.5, "accent", ls=.6)}</g>')
+          f'stroke="{c["accent"]}" stroke-opacity=".45"/>{s.text(ex + 8, 64, "MCI (Hamrahe Aval)", "JB5", 10.5, "accent", ls=.6)}</g>')
     shimmer_text(s, 38, 132, "Elham Jafari", "G6", 56, -2.4, 1.6)
     gt = measure("> ", "JB4", 17)
     s.add(s.text(40, 176, ">", "JB4", 17, "accent", cls="rise", style=d(.3)))
@@ -311,19 +311,19 @@ def hero(theme: str) -> Svg:
     for i, line in enumerate([
         "9 years building and maintaining web applications;",
         "the last four on the enterprise operations platforms",
-        "MCI's support teams use every day.",
+        "used every day at MCI (Hamrahe Aval).",
     ]):
         s.t(40, 218 + i * 23, line, "G4", 15.5, "muted", ls=-0.1, cls="rise", style=d(.45 + i * .08))
     x = 40
-    stats = [(9, "+", "years shipping"), (3, "", "MCI platforms owned"), (4, "+", "years at MCI")]
+    stats = [(9, "+", "years shipping"), (3, "", "platforms"), (4, "+", "yrs at MCI (Hamrahe Aval)")]
     for i, (n, suf, lab) in enumerate(stats):
         dl = .8 + i * .18
         nw = s.roll(x, 330, n, 32, suf, dl)
         s.t(x, 352, lab, "JB4", 11, "subtle", cls="rise", style=d(dl + .05))
         wlab = max(measure(lab, "JB4", 11), nw)
         if i < len(stats) - 1:
-            s.add(f'<rect class="fade" style="{d(dl)}" x="{x + wlab + 18:.1f}" y="304" width="1" height="52" fill="{c["hair2"]}"/>')
-        x += wlab + 37
+            s.add(f'<rect class="fade" style="{d(dl)}" x="{x + wlab + 15:.1f}" y="304" width="1" height="52" fill="{c["hair2"]}"/>')
+        x += wlab + 31
     x = 40
     for i, tag in enumerate(["Vue 3", "Nuxt", "Pinia", "Quasar", "Vuetify", "AG Grid"]):
         tw = measure(tag, "JB4", 11.5) + 18
@@ -428,15 +428,15 @@ MCI_POINTS = [
 
 
 def mci(theme: str) -> Svg:
-    s = Svg("mci", 560, theme, "Spotlight on MCI, 2022 to 2026: built iPanel and ALV, owned SDM, operator dashboards on Vue 3 talking to Java Spring Boot and Laravel back ends")
+    s = Svg("mci", 560, theme, "Spotlight on MCI (Hamrahe Aval), 2022 to 2026: built iPanel and ALV, owned SDM, operator dashboards on Vue 3 talking to Java Spring Boot and Laravel back ends")
     c = s.c
     s.frame()
     s.aurora([(760, 120, 130, "accent", -60), (520, 470, 110, "teal", 60), (140, 520, 90, "blue", 40)])
     s.glow_border(11)
     s.add(f'<circle class="pulse" cx="44.5" cy="40" r="4" fill="{c["accent"]}"/>')
-    s.t(56, 44, "SPOTLIGHT · MCI · MAY 2022 – SEP 2026", "JB5", 11.5, "accent", ls=1.6, cls="rise")
+    s.t(56, 44, "SPOTLIGHT · MCI (HAMRAHE AVAL) · MAY 2022 – SEP 2026", "JB5", 11.5, "accent", ls=1.6, cls="rise")
     s.t(40, 80, "Four years building the tools", "G6", 30, "ink", ls=-0.9, cls="rise", style=d(.1))
-    s.t(40, 116, "MCI's operators rely on", "G6", 30, "subtle", ls=-0.9, cls="rise", style=d(.2))
+    s.t(40, 116, "MCI (Hamrahe Aval) operators rely on", "G6", 30, "subtle", ls=-0.9, cls="rise", style=d(.2))
     s.t(40, 146, "Senior Front-End Developer · internal OSS/BSS support systems, Tehran", "JB4", 11.5, "subtle", cls="rise", style=d(.3))
 
     # impact list with check marks that draw in
@@ -614,7 +614,7 @@ def marker(s: Svg, cx: float, cy: float, kind: str, cls: str = "", style: str = 
 # ---------------------------------------------------------------- timeline
 
 def timeline(theme: str) -> Svg:
-    s = Svg("timeline", 372, theme, "Experience timeline: Startups and freelance 2017–2020, Alvan Digital Marketing 2021–2022, Senior Front-End Developer at MCI 2022–2026")
+    s = Svg("timeline", 372, theme, "Experience timeline: Startups and freelance 2017–2020, Alvan Digital Marketing 2021–2022, Senior Front-End Developer at MCI (Hamrahe Aval) 2022–2026")
     c = s.c
     s.frame()
     s.header("EXPERIENCE", "Nine years, one craft")
@@ -634,7 +634,7 @@ def timeline(theme: str) -> Svg:
         ("B.Sc. Electrical Engineering, Electronics", "Elm-o-Farhang University · 2014 – 2020", 2014.0, 2020.6, "edu"),
         ("Front-End Developer · Startups & freelance", "Sep 2017 – Dec 2020", 2017.67, 2020.95, "n"),
         ("Front-End Developer · Alvan Digital Marketing", "Apr 2021 – Mar 2022", 2021.25, 2022.2, "n"),
-        ("Senior Front-End Developer · MCI", "May 2022 – Sep 2026", 2022.33, 2026.7, "a"),
+        ("Senior Front-End Developer · MCI (Hamrahe Aval)", "May 2022 – Sep 2026", 2022.33, 2026.7, "a"),
     ]
     for i, (title, sub, a, b, kind) in enumerate(lanes):
         y = top + 14 + i * 50
@@ -692,10 +692,10 @@ PROJECTS = [
 
 
 def projects(theme: str) -> Svg:
-    s = Svg("projects", 428, theme, "Key projects at MCI: iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)")
+    s = Svg("projects", 428, theme, "Key projects at MCI (Hamrahe Aval): iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)")
     c = s.c
     s.frame()
-    s.header("KEY PROJECTS · MCI", "Built at MCI, from the first line of code")
+    s.header("KEY PROJECTS · MCI (HAMRAHE AVAL)", "Built at MCI (Hamrahe Aval), from line one")
     spot = s.uid("spot")
     s.css.append(f"@keyframes {spot}{{0%,100%{{opacity:0}}6%,28%{{opacity:1}}34%{{opacity:0}}}}"
                  f".{spot}{{opacity:0;animation:{spot} 9s ease-in-out infinite}}")
@@ -806,7 +806,7 @@ def illus_sdm(s: Svg, x: float, y: float, w: float) -> None:
 
 QUOTES = [
     ("Very strong technical knowledge, work quality and problem-solving. A highly skilled front-end developer who consistently delivered high-quality output.",
-     "Elham Salehi", "Back-End Engineer · MCI, 2022 – 2026"),
+     "Elham Salehi", "Back-End Engineer · MCI (Hamrahe Aval), 2022–26"),
     ("Highly professional. Always delivered tasks with minimal bugs and stays up to date with the latest technologies. A reliable colleague.",
      "Shahrouz Farhad", "Back-End Engineer (PHP / Laravel) · 5 years together"),
 ]
@@ -944,7 +944,7 @@ def code_typer(s: Svg, x: float, y0: float, lh: float, lines: list[list[tuple[st
 # ---------------------------------------------------------------- about
 
 def about(theme: str) -> Svg:
-    s = Svg("about", 404, theme, "About Elham: senior front-end developer, 9 years, last four at MCI building OSS/BSS support systems; built iPanel and ALV, owned SDM; Vue.js specialist")
+    s = Svg("about", 404, theme, "About Elham: senior front-end developer, 9 years, last four at MCI (Hamrahe Aval) building OSS/BSS support systems; built iPanel and ALV, owned SDM; Vue.js specialist")
     c = s.c
     s.frame()
     s.aurora([(120, 60, 110, "accent", 50), (700, 380, 120, "blue", -60), (860, 60, 80, "teal", -40)])
@@ -960,7 +960,7 @@ def about(theme: str) -> Svg:
           f'fill="{c["accent"]}" fill-opacity=".18" stroke="{c["accent"]}" stroke-width="1.6" stroke-linejoin="round"/></g></g>')
     y = rich_paragraph(s, 40, 120, 418, [
         ("Senior front-end developer with", False), ("9 years", True),
-        ("of building and maintaining web applications. For the last four I was at", False), ("MCI,", True),
+        ("of building and maintaining web applications. For the last four I was at", False), ("MCI (Hamrahe Aval),", True),
         ("building the OSS/BSS support systems its operators use every day: I built", False),
         ("iPanel", True), ("and", False), ("ALV", True), ("from the first line of code and owned the", False),
         ("SDM", True), ("legacy system.", False)], 14.5, 22, .3)
@@ -991,7 +991,7 @@ def about(theme: str) -> Svg:
         [("const", kw), (" elham ", pr), ("=", pu), (" reactive", "ink"), ("({", pu)],
         [("  role", pr), (": ", pu), ("'Senior Front-End Dev'", st), (",", pu)],
         [("  experience", pr), (": ", pu), ("9", nm), (", ", pu), ("// years", cm)],
-        [("  lastTeam", pr), (": ", pu), ("'MCI · OSS/BSS'", st), (",", pu)],
+        [("  lastTeam", pr), (": ", pu), ("'MCI (Hamrahe Aval)'", st), (",", pu)],
         [("  builtFromScratch", pr), (": [", pu), ("'iPanel'", st), (", ", pu), ("'ALV'", st), ("],", pu)],
         [("  stack", pr), (": [", pu), ("'Vue 3'", st), (", ", pu), ("'Nuxt'", st), (", ", pu), ("'Pinia'", st), ("],", pu)],
         [("  ships", pr), (": ", pu), ("'high-quality, low-bug'", st), (",", pu)],
@@ -1028,10 +1028,10 @@ EARLIER = [
 
 
 def earlier(theme: str) -> Svg:
-    s = Svg("earlier", 330, theme, "Before MCI: Alvan Digital Marketing 2021–2022 (clients Ofogh Kourosh, Pegah, Versatile); startups and freelance 2017–2020 (ZSP, Medtouriran, The Core)")
+    s = Svg("earlier", 330, theme, "Before MCI (Hamrahe Aval): Alvan Digital Marketing 2021–2022 (clients Ofogh Kourosh, Pegah, Versatile); startups and freelance 2017–2020 (ZSP, Medtouriran, The Core)")
     c = s.c
     s.frame()
-    s.header("BEFORE MCI · 2017 – 2022", "Where the craft started")
+    s.header("BEFORE MCI (HAMRAHE AVAL) · 2017 – 2022", "Where the craft started")
     spot = s.uid("spot")
     s.css.append(f"@keyframes {spot}{{0%,100%{{opacity:0}}8%,40%{{opacity:1}}50%{{opacity:0}}}}"
                  f".{spot}{{opacity:0;animation:{spot} 8s ease-in-out infinite}}")
@@ -1105,7 +1105,7 @@ def icon(s: Svg, kind: str, x: float, y: float) -> str:
 
 
 STRENGTHS = [
-    ("search", "Problem solving & debugging", "monitored production and resolved reported issues at MCI"),
+    ("search", "Problem solving & debugging", "resolved production issues at MCI (Hamrahe Aval)"),
     ("bolt", "Fast, self-directed learner", "largely self-taught"),
     ("link", "Design & back end", "design · Java · Laravel"),
     ("gauge", "Decisions under pressure", "production support"),
