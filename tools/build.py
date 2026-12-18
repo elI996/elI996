@@ -730,7 +730,7 @@ def illus_ipanel(s: Svg, x: float, y: float, w: float) -> None:
         for k in range(cols):
             tx, ty = ox + k * (tw + g), oy + r * (th + g)
             s.add(f'<rect x="{tx:.1f}" y="{ty}" width="{tw}" height="{th}" rx="5" fill="{c["surface"]}" stroke="{c["hair2"]}"/>')
-            s.add(f'<path d="M{tx + 6:.1f} {ty + 8}h10M{tx + 6:.1f} {ty + 13}h7" stroke="{c["hair2"]}" stroke-width="1.6" stroke-linecap="round"/>')
+            s.add(f'<path d="M{tx + 6:.1f} {ty + 8}h10M{tx + 6:.1f} {ty + 13}h7" stroke="{c["hair2"]}" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".9"/>')
             if (k, r) == special:
                 rs = s.uid("rs")
                 s.css.append(f"@keyframes {rs}{{0%,35%{{fill:{c['accent']}}}40%,70%{{fill:{c['orange']}}}75%,100%{{fill:{c['accent']}}}}}"
@@ -1332,12 +1332,12 @@ def coder(theme: str) -> Svg:
                          f".{bc}{{animation:{bc} {1.8 + i * .3:.1f}s ease-in-out {i * .2:.1f}s infinite}}")
             g.append(f'<g class="{bc} loop"><circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{hair}"/>'
                      f'<path d="M{px - side * r * .45:.1f} {py - r * .2:.1f} a{r * .42:.1f} {r * .42:.1f} 0 1 {1 if side > 0 else 0} {side * r * .6:.1f} {r * .35:.1f}" '
-                     f'fill="none" stroke="{hair_line}" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".8"/></g>')
+                     f'fill="none" stroke="{"#3b3e47" if dark else "#45484f"}" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".9"/></g>')
         g.append("</g>")
         s.add("".join(g))
     # crown curl texture
     for px, py in [(cx - 30, hy - 44), (cx + 2, hy - 54), (cx + 32, hy - 42), (cx - 46, hy - 18), (cx + 46, hy - 18)]:
-        s.add(f'<path d="M{px - 5} {py} a5 5 0 1 1 6 4" fill="none" stroke="{hair_line}" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".8"/>')
+        s.add(f'<path d="M{px - 5} {py} a5 5 0 1 1 6 4 a3 3 0 1 1 -3 -3" fill="none" stroke="{"#3b3e47" if dark else "#45484f"}" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".9"/>')
     # face
     s.add(f'<ellipse cx="{cx}" cy="{hy + 4}" rx="34" ry="39" fill="{skin}"/>')
     s.add(f'<ellipse cx="{cx}" cy="{hy + 28}" rx="24" ry="12" fill="{skin2}" fill-opacity=".22"/>')
@@ -1345,11 +1345,20 @@ def coder(theme: str) -> Svg:
         s.add(f'<ellipse cx="{cx + side * 33}" cy="{hy + 8}" rx="5.5" ry="8.5" fill="{skin}"/>'
               f'<path d="M{cx + side * 33} {hy + 4} q{side * 2.5} 3 0 7" fill="none" stroke="{skin2}" stroke-width="1.4" stroke-linecap="round"/>'
               f'<circle class="pulse" cx="{cx + side * 33}" cy="{hy + 17}" r="2" fill="{c["accent"]}"/>')
-    # side-swept fringe and one loose curl by the temple
-    s.add(f'<path d="M{cx - 37} {hy - 2} C{cx - 36} {hy - 42} {cx + 8} {hy - 46} {cx + 37} {hy - 10} '
-          f'C{cx + 22} {hy - 24} {cx - 2} {hy - 26} {cx - 18} {hy - 12} C{cx - 26} {hy - 6} {cx - 31} {hy + 2} {cx - 37} {hy - 2} Z" fill="{hair}"/>')
-    s.add(f'<path d="M{cx + 37} {hy - 10} Q{cx + 40} {hy - 2} {cx + 38} {hy + 2} L{cx + 44} {hy - 6} Z" fill="{hair}"/>')
-    s.add(f'<path d="M{cx - 6} {hy - 38} q14 -2 26 12" fill="none" stroke="{hair_line}" stroke-width="1.8" stroke-linecap="round"/>')
+    # full hair cap over the top of the face, with a soft side-part hairline (no skin shows above it)
+    s.add(f'<path d="M{cx - 40} {hy + 4} C{cx - 42} {hy - 54} {cx + 42} {hy - 54} {cx + 40} {hy + 4} '
+          f'C{cx + 34} {hy - 10} {cx + 20} {hy - 20} {cx + 4} {hy - 17} C{cx - 10} {hy - 24} {cx - 28} {hy - 16} {cx - 40} {hy + 4} Z" fill="{hair}"/>')
+    # curly bangs: a row of little ringlets along the hairline
+    shine = "#3b3e47" if dark else "#45484f"
+    for i, (px, py, r) in enumerate([(cx - 33, hy - 6, 7.5), (cx - 23, hy - 14, 8), (cx - 11, hy - 18, 8), (cx + 2, hy - 16, 7.5),
+                                      (cx + 14, hy - 18, 8), (cx + 26, hy - 13, 8), (cx + 34, hy - 4, 7.5)]):
+        bg_ = s.uid("bang")
+        s.css.append(f"@keyframes {bg_}{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(1.2px)}}}}"
+                     f".{bg_}{{animation:{bg_} {1.6 + (i % 3) * .3:.1f}s ease-in-out {i * .15:.2f}s infinite}}")
+        s.add(f'<g class="{bg_} loop"><circle cx="{px}" cy="{py}" r="{r}" fill="{hair}"/>'
+              f'<path d="M{px - r * .45:.1f} {py:.1f} a{r * .42:.1f} {r * .42:.1f} 0 1 1 {r * .55:.1f} {r * .38:.1f}" fill="none" stroke="{shine}" stroke-width="1.5" stroke-linecap="round"/></g>')
+    # glossy shine on the crown
+    s.add(f'<path d="M{cx - 26} {hy - 40} q14 -12 30 -8" fill="none" stroke="{shine}" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".8"/>')
     # brows, eyes (blinking, with lashes), blush, nose, smile
     s.add(f'<path d="M{cx - 21} {hy - 6} q8 -4 14 -1 M{cx + 7} {hy - 7} q6 -3 14 1" fill="none" stroke="{hair}" stroke-width="2.3" stroke-linecap="round"/>')
     bl = s.uid("blink")
@@ -1358,7 +1367,7 @@ def coder(theme: str) -> Svg:
     for side, ex in ((-1, cx - 13), (1, cx + 13)):
         s.add(f'<g class="{bl} loop"><ellipse cx="{ex}" cy="{hy + 5}" rx="3.6" ry="4.6" fill="#2a1d14"/>'
               f'<circle cx="{ex + 1.3}" cy="{hy + 3.3}" r="1.2" fill="#fff"/>'
-              f'<path d="M{ex + side * 3} {hy + 1} l{side * 3} -2.5" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/></g>')
+              f'<path d="M{ex + side * 3} {hy + 1} l{side * 3} -2.5" stroke="#2a1d14" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".9"/></g>')
     s.add(f'<circle cx="{cx - 21}" cy="{hy + 18}" r="5.5" fill="#f29b9b" fill-opacity=".4"/><circle cx="{cx + 21}" cy="{hy + 18}" r="5.5" fill="#f29b9b" fill-opacity=".4"/>')
     s.add(f'<path d="M{cx} {hy + 9} q-2 6 1 8" fill="none" stroke="{skin2}" stroke-width="1.8" stroke-linecap="round"/>')
     s.add(f'<path d="M{cx - 8} {hy + 24} q8 7 16 0" fill="none" stroke="#c0605a" stroke-width="2.2" stroke-linecap="round"/>')
