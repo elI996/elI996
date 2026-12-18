@@ -34,14 +34,14 @@ THEMES = {
         bg="#0b0c0e", surface="#0f1011", surface2="#141516", surface3="#18191a",
         hair="#23252a", hair2="#34343a", ink="#f7f8f8", muted="#d0d6e0", subtle="#8a8f98",
         tert="#62666d", accent="#42d392", accent2="#7ee8b8", on_accent="#03140c",
-        red="#eb5757", orange="#f2994a", yellow="#f2c94c", blue="#5e9bd2", dot="#2a2c31",
+        red="#eb5757", orange="#f2994a", yellow="#f2c94c", blue="#5e9bd2", teal="#2dd4bf", dot="#2a2c31",
         glow=0.16,
     ),
     "light": dict(
         bg="#ffffff", surface="#ffffff", surface2="#f6f7f7", surface3="#eef0f1",
         hair="#e4e6e9", hair2="#d3d6db", ink="#0b0c0d", muted="#33373d", subtle="#5f646c",
         tert="#8a8f98", accent="#047857", accent2="#10a874", on_accent="#ffffff",
-        red="#d64545", orange="#d9822b", yellow="#c99a06", blue="#3b78b8", dot="#dfe2e6",
+        red="#d64545", orange="#d9822b", yellow="#c99a06", blue="#3b78b8", teal="#14b8a6", dot="#dfe2e6",
         glow=0.10,
     ),
 }
@@ -149,6 +149,54 @@ class Svg:
         c = self.c
         self.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{self.h - 1}" rx="16" fill="{c["surface"]}" stroke="{c["hair"]}"/>')
 
+    def glow_border(self, dur: float = 9) -> None:
+        """A light that travels around the card edge."""
+        c, gid = self.c, self.uid("gb")
+        cx, cy = W / 2, self.h / 2
+        self.defs.append(
+            f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="0">'
+            f'<stop offset="0" stop-color="{c["accent"]}" stop-opacity="0"/>'
+            f'<stop offset=".45" stop-color="{c["accent"]}" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="{c["accent2"]}" stop-opacity=".95"/>'
+            f'<stop offset=".55" stop-color="{c["accent"]}" stop-opacity="0"/>'
+            f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/>'
+            f'<animateTransform attributeName="gradientTransform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" '
+            f'dur="{dur}s" repeatCount="indefinite"/></linearGradient>')
+        self.add(f'<rect x=".75" y=".75" width="{W - 1.5}" height="{self.h - 1.5}" rx="16" fill="none" stroke="url(#{gid})" stroke-width="1.5"/>')
+
+    def aurora(self, blobs: list[tuple[float, float, float, str, float]]) -> None:
+        """Soft drifting colour fields, clipped to the card."""
+        c = self.c
+        fid, cid = self.uid("blur"), self.uid("cardclip")
+        self.defs.append(f'<filter id="{fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="46"/></filter>'
+                         f'<clipPath id="{cid}"><rect x="1" y="1" width="{W - 2}" height="{self.h - 2}" rx="15"/></clipPath>')
+        g = [f'<g clip-path="url(#{cid})"><g filter="url(#{fid})">']
+        for i, (x, y, r, colr, dx) in enumerate(blobs):
+            an = self.uid("drift")
+            self.css.append(f"@keyframes {an}{{0%{{transform:translate(0,0) scale(1)}}50%{{transform:translate({dx}px,{-dx * .45:.0f}px) scale(1.18)}}"
+                            f"100%{{transform:translate(0,0) scale(1)}}}}.{an}{{transform-box:fill-box;transform-origin:50% 50%;"
+                            f"animation:{an} {11 + i * 3}s ease-in-out infinite}}")
+            g.append(f'<circle class="{an} loop" cx="{x}" cy="{y}" r="{r}" fill="{c.get(colr, colr)}" fill-opacity="{c["glow"] * 1.6:.2f}"/>')
+        g.append("</g></g>")
+        self.add("".join(g))
+
+    def roll(self, x: float, y: float, final: int, size: float, suffix: str = "", delay: float = 0, fill: str = "ink") -> float:
+        """A digit that rolls up from 0 to its value. Returns the drawn width."""
+        lh = size * 1.12
+        dw = measure("0", "G6", size, -1)
+        cid, an = self.uid("rollc"), self.uid("roll")
+        self.defs.append(f'<clipPath id="{cid}"><rect x="{x - 2}" y="{y - size * .9:.1f}" width="{dw + 6:.1f}" height="{size * 1.1:.1f}"/></clipPath>')
+        self.css.append(f"@keyframes {an}{{to{{transform:translateY({-final * lh:.1f}px)}}}}"
+                        f".{an}{{animation:{an} 1.8s cubic-bezier(.16,.84,.24,1) {delay:.2f}s forwards}}"
+                        f"@media (prefers-reduced-motion:reduce){{.{an}{{animation:none!important;transform:translateY({-final * lh:.1f}px)}}}}")
+        digits = "".join(self.text(x, y + k * lh, str(k), "G6", size, fill, ls=-1) for k in range(final + 1))
+        self.add(f'<g clip-path="url(#{cid})"><g class="{an}">{digits}</g></g>')
+        w = dw
+        if suffix:
+            self.t(x + dw + 1, y, suffix, "G6", size, "accent", ls=-1, cls="fade", style=d(delay + 1.2))
+            w += measure(suffix, "G6", size, -1) + 1
+        return w
+
     def header(self, eyebrow: str, title: str, y: int = 44, delay: float = 0) -> None:
         self.t(40, y, eyebrow, "JB5", 11.5, "accent", ls=1.6, cls="rise", style=f"animation-delay:{delay}s")
         self.t(40, y + 34, title, "G6", 26, "ink", ls=-0.6, cls="rise", style=f"animation-delay:{delay + .1}s")
@@ -183,10 +231,10 @@ def wrap(text: str, font: str, size: float, width: float) -> list[str]:
 # ---------------------------------------------------------------- hero
 
 PHRASES = [
-    "building data-heavy dashboards",
+    "4 years at MCI, OSS/BSS tools",
+    "built iPanel & ALV from line one",
     "Vue 3 · Nuxt · Pinia · Quasar",
-    "modernizing legacy systems",
-    "from first commit to upkeep",
+    "dashboards operators rely on",
 ]
 
 
@@ -221,126 +269,262 @@ def typing(s: Svg, x: float, y: float, size: float) -> None:
           f'keyTimes="{kt}" values="{vals}"/></rect>')
 
 
+def shimmer_text(s: Svg, x: float, y: float, text: str, font: str, size: float, ls: float, delay: float) -> None:
+    """Text with a light band that sweeps across it every few seconds."""
+    c = s.c
+    w = measure(text, font, size, ls)
+    gid = s.uid("nameg")
+    s.defs.append(
+        f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{x + w}" y2="0">'
+        f'<stop offset="0" stop-color="{c["ink"]}"/><stop offset=".38" stop-color="{c["ink"]}"/>'
+        f'<stop offset=".5" stop-color="{c["accent2"]}"/><stop offset=".62" stop-color="{c["ink"]}"/>'
+        f'<stop offset="1" stop-color="{c["ink"]}"/>'
+        f'<animateTransform attributeName="gradientTransform" type="translate" values="{-w * 1.2:.0f} 0;{w * 1.2:.0f} 0;{w * 1.2:.0f} 0" '
+        f'keyTimes="0;.45;1" dur="6s" begin="{delay}s" repeatCount="indefinite"/></linearGradient>')
+    s.add(s.text(x, y, text, font, size, f"url(#{gid})", ls=ls, cls="rise", style=d(delay - 1.4)))
+
+
 def hero(theme: str) -> Svg:
-    s = Svg("hero", 420, theme, "Elham Jafari, Senior Front-End Developer: Vue.js, data-heavy dashboards, enterprise platforms")
+    s = Svg("hero", 436, theme, "Elham Jafari, Senior Front-End Developer, MCI 2022 to 2026: Vue.js, operator dashboards, enterprise platforms")
     c = s.c
     s.frame()
-    # dot grid + breathing glow behind the product panel
-    pid, mid, gid = s.uid("dots"), s.uid("mask"), s.uid("glow")
+    s.aurora([(700, 120, 120, "accent", 60), (820, 360, 110, "teal", -70), (560, 380, 90, "blue", 50), (90, 40, 70, "accent", 40)])
+    pid, mid = s.uid("dots"), s.uid("mask")
     s.defs.append(f'<pattern id="{pid}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{c["dot"]}"/></pattern>')
-    s.defs.append(f'<radialGradient id="{gid}"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="{c["glow"]}"/>'
-                  f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></radialGradient>')
     s.defs.append(f'<radialGradient id="{mid}g" cx=".72" cy=".5" r=".55"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'
                   f'<mask id="{mid}"><rect width="{W}" height="{s.h}" fill="url(#{mid}g)"/></mask>')
     s.add(f'<rect x="1" y="1" width="{W - 2}" height="{s.h - 2}" rx="15" fill="url(#{pid})" mask="url(#{mid})"/>')
-    s.css.append("@keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}"
-                 ".breathe{transform-box:fill-box;transform-origin:50% 50%;animation:breathe 7s ease-in-out infinite}")
-    s.add(f'<circle class="breathe" cx="668" cy="210" r="230" fill="url(#{gid})"/>')
+    s.glow_border()
 
     # left column
     s.add(f'<circle class="pulse" cx="44.5" cy="60" r="4" fill="{c["accent"]}"/>')
-    s.t(56, 64, "SENIOR FRONT-END DEVELOPER", "JB5", 11.5, "subtle", ls=1.6, cls="rise")
-    s.t(38, 130, "Elham Jafari", "G6", 56, "ink", ls=-2.4, cls="rise", style=d(.15))
+    eb = "SENIOR FRONT-END DEVELOPER"
+    s.t(56, 64, eb, "JB5", 11.5, "subtle", ls=1.6, cls="rise")
+    ex = 56 + measure(eb, "JB5", 11.5, 1.6) + 10
+    mw = measure("MCI 2022–2026", "JB5", 10.5, .6) + 16
+    s.add(f'<g class="rise" style="{d(.1)}"><rect x="{ex:.1f}" y="51" width="{mw:.1f}" height="18" rx="9" fill="{c["accent"]}" fill-opacity=".13" '
+          f'stroke="{c["accent"]}" stroke-opacity=".45"/>{s.text(ex + 8, 64, "MCI 2022–2026", "JB5", 10.5, "accent", ls=.6)}</g>')
+    shimmer_text(s, 38, 132, "Elham Jafari", "G6", 56, -2.4, 1.6)
     gt = measure("> ", "JB4", 17)
-    s.add(s.text(40, 174, ">", "JB4", 17, "accent", cls="rise", style=d(.3)))
-    typing(s, 40 + gt, 174, 17)
+    s.add(s.text(40, 176, ">", "JB4", 17, "accent", cls="rise", style=d(.3)))
+    typing(s, 40 + gt, 176, 17)
     for i, line in enumerate([
-        "9 years building and maintaining web applications,",
-        "most recently enterprise operations platforms at MCI.",
-        "Known for high-quality, low-bug delivery.",
+        "9 years building and maintaining web applications;",
+        "the last four on the enterprise operations platforms",
+        "MCI's support teams use every day.",
     ]):
-        s.t(40, 216 + i * 23, line, "G4", 15.5, "muted", ls=-0.1, cls="rise", style=d(.45 + i * .08))
-    stats = [("9+", "years shipping"), ("3", "platforms owned at MCI"), ("4+", "years at MCI")]
+        s.t(40, 218 + i * 23, line, "G4", 15.5, "muted", ls=-0.1, cls="rise", style=d(.45 + i * .08))
     x = 40
-    for i, (n, lab) in enumerate(stats):
-        dl = .8 + i * .12
-        s.t(x, 326, n, "G6", 32, "ink", ls=-1, cls="rise", style=d(dl))
-        s.t(x, 348, lab, "JB4", 11, "subtle", cls="rise", style=d(dl + .05))
-        wlab = max(measure(lab, "JB4", 11), measure(n, "G6", 32))
+    stats = [(9, "+", "years shipping"), (3, "", "MCI platforms owned"), (4, "+", "years at MCI")]
+    for i, (n, suf, lab) in enumerate(stats):
+        dl = .8 + i * .18
+        nw = s.roll(x, 330, n, 32, suf, dl)
+        s.t(x, 352, lab, "JB4", 11, "subtle", cls="rise", style=d(dl + .05))
+        wlab = max(measure(lab, "JB4", 11), nw)
         if i < len(stats) - 1:
-            s.add(f'<rect class="fade" style="{d(dl)}" x="{x + wlab + 18:.1f}" y="300" width="1" height="52" fill="{c["hair2"]}"/>')
+            s.add(f'<rect class="fade" style="{d(dl)}" x="{x + wlab + 18:.1f}" y="304" width="1" height="52" fill="{c["hair2"]}"/>')
         x += wlab + 37
     x = 40
     for i, tag in enumerate(["Vue 3", "Nuxt", "Pinia", "Quasar", "Vuetify", "AG Grid"]):
         tw = measure(tag, "JB4", 11.5) + 18
-        s.add(f'<g class="rise" style="{d(1.2 + i * .07)}"><rect x="{x}" y="368" width="{tw:.1f}" height="24" rx="6" '
-              f'fill="{c["surface2"]}" stroke="{c["hair2"]}"/>{s.text(x + 9, 384, tag, "JB4", 11.5, "muted")}</g>')
+        s.add(f'<g class="rise" style="{d(1.2 + i * .07)}"><rect x="{x:.1f}" y="378" width="{tw:.1f}" height="24" rx="6" '
+              f'fill="{c["surface2"]}" stroke="{c["hair2"]}"/>{s.text(x + 9, 394, tag, "JB4", 11.5, "muted")}</g>')
         x += tw + 7
 
-    # right: product panel (alarm manager mock)
-    X, Y, PW, PH = 492, 34, 354, 352
+    # right: live product panel (alarm manager mock)
+    X, Y, PW, PH = 492, 36, 354, 364
     s.add(f'<g class="rise" style="{d(.35)}">')
-    s.add(f'<rect x="{X}" y="{Y}" width="{PW}" height="{PH}" rx="12" fill="{c["surface2"]}" stroke="{c["hair2"]}"/>')
-    s.add(f'<path d="M{X + 12} {Y + .5}h{PW - 24}" stroke="#ffffff" stroke-opacity="{.10 if theme == "dark" else 0}"/>')
+    s.add(f'<rect x="{X}" y="{Y}" width="{PW}" height="{PH}" rx="12" fill="{c["surface2"]}" fill-opacity=".92" stroke="{c["hair2"]}"/>')
+    s.add(f'<path d="M{X + 12} {Y + .5}h{PW - 24}" stroke="#ffffff" stroke-opacity="{.12 if theme == "dark" else 0}"/>')
     s.add(f'<path d="M{X} {Y + 36}h{PW}" stroke="{c["hair"]}"/>')
     for k in range(3):
         s.add(f'<circle cx="{X + 18 + k * 13}" cy="{Y + 18}" r="4" fill="{c["hair2"]}"/>')
-    s.t(X + 66, Y + 22, "alv / alarms", "JB4", 11.5, "subtle")
+    s.t(X + 66, Y + 22, "mci · alv / alarms", "JB4", 11.5, "subtle")
     lw = measure("live", "JB5", 10.5)
     s.add(f'<rect x="{X + PW - lw - 38}" y="{Y + 9}" width="{lw + 26}" height="18" rx="9" fill="{c["accent"]}" fill-opacity=".12"/>')
     s.add(f'<circle class="pulse" cx="{X + PW - lw - 28}" cy="{Y + 18}" r="3" fill="{c["accent"]}"/>')
     s.t(X + PW - lw - 20, Y + 22, "live", "JB5", 10.5, "accent")
-    # KPI tiles
-    kpis = [("open", "128", "ink"), ("critical", "7", "red"), ("→ tickets", "42", "accent")]
+    # KPI tiles whose numbers keep ticking
+    kpis = [("open", ["128", "131", "126"], "ink"), ("critical", ["7", "8", "6"], "red"), ("→ tickets", ["42", "43", "45"], "accent")]
     kw = (PW - 32 - 16) / 3
-    for i, (lab, val, colr) in enumerate(kpis):
+    tick = s.uid("tick")
+    kfs = ["0%,31%{opacity:1}35%,96%{opacity:0}100%{opacity:1}",
+           "0%,31%{opacity:0}35%,64%{opacity:1}68%,100%{opacity:0}",
+           "0%,64%{opacity:0}68%,96%{opacity:1}100%{opacity:0}"]
+    for j, kf in enumerate(kfs):
+        s.css.append(f"@keyframes {tick}{j}{{{kf}}}.{tick}{j}{{animation:{tick}{j} 9s ease-in-out 2s infinite;opacity:{1 if j == 0 else 0}}}")
+    for i, (lab, vals3, colr) in enumerate(kpis):
         kx = X + 16 + i * (kw + 8)
         s.add(f'<rect x="{kx:.1f}" y="{Y + 50}" width="{kw:.1f}" height="50" rx="8" fill="{c["surface"]}" stroke="{c["hair"]}"/>')
         s.t(kx + 11, Y + 67, lab, "JB4", 10, "subtle")
-        s.t(kx + 11, Y + 89, val, "G6", 18, colr, ls=-0.4)
-    # sparkline
+        for j, v in enumerate(vals3):
+            s.t(kx + 11, Y + 89, v, "G6", 18, colr, ls=-0.4, cls=f"{tick}{j} loop")
+    # sparkline that keeps scrolling
     random.seed(7)
     cx0, cy0, cw, ch = X + 16, Y + 114, PW - 32, 58
+    n = 24
     vals, v = [], .5
-    for _ in range(28):
-        v = min(.92, max(.12, v + random.uniform(-.17, .17)))
+    for _ in range(n):
+        v = min(.9, max(.15, v + random.uniform(-.18, .18)))
         vals.append(v)
-    pts = [(cx0 + i * cw / (len(vals) - 1), cy0 + ch - vv * ch) for i, vv in enumerate(vals)]
+    vals[-1] = vals[0]
+    series = vals + vals[1:]
+    step = cw / (n - 1)
+    pts = [(cx0 + i * step, cy0 + ch - vv * ch) for i, vv in enumerate(series)]
     line = "M" + " L".join(f"{px:.1f} {py:.1f}" for px, py in pts)
-    area = line + f" L{cx0 + cw:.1f} {cy0 + ch} L{cx0} {cy0 + ch} Z"
-    ag = s.uid("area")
-    s.defs.append(f'<linearGradient id="{ag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["accent"]}" stop-opacity=".28"/>'
-                  f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></linearGradient>')
+    area = line + f" L{pts[-1][0]:.1f} {cy0 + ch} L{cx0} {cy0 + ch} Z"
+    ag, cc, sc = s.uid("area"), s.uid("chartclip"), s.uid("scroll")
+    s.defs.append(f'<linearGradient id="{ag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["accent"]}" stop-opacity=".30"/>'
+                  f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></linearGradient>'
+                  f'<clipPath id="{cc}"><rect x="{cx0}" y="{cy0 - 6}" width="{cw}" height="{ch + 8}"/></clipPath>')
+    s.css.append(f"@keyframes {sc}{{to{{transform:translateX({-cw:.1f}px)}}}}.{sc}{{animation:{sc} 12s linear infinite}}")
     for gy in range(3):
         s.add(f'<path d="M{cx0} {cy0 + gy * ch / 2:.1f}h{cw}" stroke="{c["hair"]}" stroke-dasharray="2 4"/>')
-    s.add(f'<path class="fade" style="{d(1.6)}" d="{area}" fill="url(#{ag})"/>')
-    plen = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)) + 2
-    s.add(f'<path class="draw" style="{d(.6)};stroke-dasharray:{plen:.0f};stroke-dashoffset:{plen:.0f}" d="{line}" fill="none" '
-          f'stroke="{c["accent"]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>')
-    ex, ey = pts[-1]
-    s.add(f'<circle class="fade" style="{d(3)}" cx="{ex:.1f}" cy="{ey:.1f}" r="3.5" fill="{c["accent"]}"/>')
-    s.add(f'<circle class="pulse" cx="{ex:.1f}" cy="{ey:.1f}" r="8" fill="{c["accent"]}" fill-opacity=".18"/>')
-    # alarm rows
+    s.add(f'<g clip-path="url(#{cc})"><g class="fade" style="{d(.9)}"><g class="{sc} loop"><path d="{area}" fill="url(#{ag})"/>'
+          f'<path d="{line}" fill="none" stroke="{c["accent"]}" stroke-width="1.8" stroke-linejoin="round"/></g></g></g>')
+    # alarm list that keeps moving up, one row at a time
     rows = [("red", "ALV-2041", "Link down · bts-teh-118", "new"),
             ("orange", "ALV-2038", "CPU over 90% · node-07", "ack"),
             ("yellow", "ALV-2033", "Disk at 85% · db-02", "ack"),
             ("blue", "ALV-2029", "Latency spike · core-rtr", "ticket"),
-            ("red", "ALV-2024", "Service restarted · ipanel", "ticket")]
-    ry0, rh = Y + 186, 31
+            ("red", "ALV-2024", "Service restarted · ipanel", "ticket"),
+            ("orange", "ALV-2019", "Packet loss · edge-sw-3", "new"),
+            ("yellow", "ALV-2016", "Cert expires in 7d · sso", "ack")]
+    ry0, rh, vis = Y + 190, 33, 5
     s.add(f'<path d="M{X} {ry0 - 6}h{PW}" stroke="{c["hair"]}"/>')
-    scan = s.uid("scan")
-    s.css.append(f"@keyframes {scan}{{0%{{transform:translateY(0);opacity:0}}6%{{opacity:1}}90%{{opacity:1}}100%{{transform:translateY({rh * 4}px);opacity:0}}}}"
-                 f".{scan}{{animation:{scan} 5s cubic-bezier(.5,0,.5,1) 2.2s infinite;opacity:0}}")
-    s.add(f'<rect class="{scan} loop" x="{X + 1}" y="{ry0}" width="{PW - 2}" height="{rh - 2}" fill="{c["accent"]}" fill-opacity=".07"/>')
-    for i, (sev, aid, title, st) in enumerate(rows):
+    lc, tk = s.uid("listclip"), s.uid("ticker")
+    s.defs.append(f'<clipPath id="{lc}"><rect x="{X}" y="{ry0 - 4}" width="{PW}" height="{rh * vis + 2}"/></clipPath>')
+    m = len(rows)
+    kf = []
+    for k in range(m + 1):
+        p0 = k / m * 100
+        kf.append(f"{p0:.2f}%{{transform:translateY({-k * rh}px)}}")
+        if k < m:
+            kf.append(f"{p0 + 100 / m * .8:.2f}%{{transform:translateY({-k * rh}px)}}")
+    s.css.append(f"@keyframes {tk}{{{''.join(kf)}}}.{tk}{{animation:{tk} {m * 2.6:.1f}s cubic-bezier(.6,0,.3,1) 3s infinite}}")
+    body = []
+    for i, (sev, aid, title, st) in enumerate(rows + rows[:vis]):
         ry = ry0 + i * rh
-        s.add(f'<g class="rise" style="{d(1.0 + i * .14)}">')
-        s.add(f'<rect x="{X + 16}" y="{ry + 7}" width="3" height="16" rx="1.5" fill="{c[sev]}"/>')
-        s.t(X + 28, ry + 19.5, aid, "JB4", 10.5, "tert")
-        s.t(X + 94, ry + 19.5, title, "G4", 12.5, "ink", ls=-0.1)
-        if i == 0:  # this alarm becomes a ticket, over and over
-            sw = s.uid("swap")
-            s.css.append(f"@keyframes {sw}a{{0%,45%{{opacity:1}}55%,95%{{opacity:0}}100%{{opacity:1}}}}"
-                         f"@keyframes {sw}b{{0%,45%{{opacity:0}}55%,95%{{opacity:1}}100%{{opacity:0}}}}"
-                         f".{sw}a{{animation:{sw}a 6s ease 3s infinite}}.{sw}b{{opacity:0;animation:{sw}b 6s ease 3s infinite}}")
-            s.add(f'<g class="{sw}a loop">{pill(s, X + PW - 16, ry + 15, "new", "subtle")}</g>')
-            s.add(f'<g class="{sw}b loop">{pill(s, X + PW - 16, ry + 15, "ticket", "accent")}</g>')
-        else:
-            s.add(pill(s, X + PW - 16, ry + 15, st, "accent" if st == "ticket" else "subtle"))
-        s.add("</g>")
-        if i < len(rows) - 1:
-            s.add(f'<path d="M{X + 16} {ry + rh}h{PW - 32}" stroke="{c["hair"]}" stroke-opacity=".6"/>')
+        body.append(f'<rect x="{X + 16}" y="{ry + 8}" width="3" height="16" rx="1.5" fill="{c[sev]}"/>')
+        body.append(s.text(X + 28, ry + 20.5, aid, "JB4", 10.5, "tert"))
+        body.append(s.text(X + 94, ry + 20.5, title, "G4", 12.5, "ink", ls=-0.1))
+        body.append(pill(s, X + PW - 16, ry + 16, st, "accent" if st == "ticket" else "subtle"))
+        body.append(f'<path d="M{X + 16} {ry + rh}h{PW - 32}" stroke="{c["hair"]}" stroke-opacity=".6"/>')
+    s.add(f'<g clip-path="url(#{lc})"><g class="fade" style="{d(1.1)}"><g class="{tk} loop">{"".join(body)}</g></g></g>')
     s.add("</g>")
+    return s
+
+
+# ---------------------------------------------------------------- MCI spotlight
+
+MCI_POINTS = [
+    "Built iPanel and ALV from the first line of code",
+    "Owned upkeep of SDM, the core legacy system",
+    "Ticketing dashboards for operator support teams",
+    "UX improvements from operator feedback",
+    "Production monitoring and issue resolution",
+    "Java/Spring Boot and Laravel REST integrations",
+]
+
+
+def mci(theme: str) -> Svg:
+    s = Svg("mci", 560, theme, "Spotlight on MCI, 2022 to 2026: built iPanel and ALV, owned SDM, operator dashboards on Vue 3 talking to Java Spring Boot and Laravel back ends")
+    c = s.c
+    s.frame()
+    s.aurora([(760, 120, 130, "accent", -60), (520, 470, 110, "teal", 60), (140, 520, 90, "blue", 40)])
+    s.glow_border(11)
+    s.add(f'<circle class="pulse" cx="44.5" cy="40" r="4" fill="{c["accent"]}"/>')
+    s.t(56, 44, "SPOTLIGHT · MCI · MAY 2022 – SEP 2026", "JB5", 11.5, "accent", ls=1.6, cls="rise")
+    s.t(40, 80, "Four years building the tools", "G6", 30, "ink", ls=-0.9, cls="rise", style=d(.1))
+    s.t(40, 116, "MCI's operators rely on", "G6", 30, "subtle", ls=-0.9, cls="rise", style=d(.2))
+    s.t(40, 146, "Senior Front-End Developer · internal OSS/BSS support systems, Tehran", "JB4", 11.5, "subtle", cls="rise", style=d(.3))
+
+    # impact list with check marks that draw in
+    for i, ptxt in enumerate(MCI_POINTS):
+        y = 188 + i * 34
+        dl = .5 + i * .16
+        s.add(f'<circle class="fade" style="{d(dl)}" cx="50" cy="{y - 5}" r="9" fill="{c["accent"]}" fill-opacity=".12" stroke="{c["accent"]}" stroke-opacity=".5"/>')
+        s.add(f'<path class="draw" style="{d(dl + .15)};stroke-dasharray:14;stroke-dashoffset:14;animation-duration:.6s" '
+              f'd="M45.5 {y - 5}l3 3 6-6.5" fill="none" stroke="{c["accent"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
+        s.t(70, y, ptxt, "G4", 14, "muted", ls=-0.15, cls="rise", style=d(dl + .05))
+    x = 40
+    for i, tag in enumerate(["Vue 3", "Nuxt", "Pinia", "Quasar", "Vuetify", "AG Grid"]):
+        tw = measure(tag, "JB4", 11) + 16
+        s.add(f'<g class="rise" style="{d(1.5 + i * .06)}"><rect x="{x:.1f}" y="{392}" width="{tw:.1f}" height="22" rx="6" '
+              f'fill="{c["surface2"]}" stroke="{c["hair2"]}"/>{s.text(x + 8, 407, tag, "JB4", 11, "muted")}</g>')
+        x += tw + 6
+
+    # architecture: operators → Vue apps → REST → back ends, with packets flowing
+    def node(x, y, w, h, title, sub, accent=False, dl=0.0, dot=False):
+        stroke = c["accent"] if accent else c["hair2"]
+        g = (f'<g class="rise" style="{d(dl)}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{c["surface2"]}" '
+             f'stroke="{stroke}" stroke-opacity="{.8 if accent else 1}"/>'
+             + s.text(x + 12, y + h / 2 - 2, title, "G6", 13, "ink", ls=-0.2)
+             + s.text(x + 12, y + h / 2 + 13, sub, "JB4", 9.5, "subtle"))
+        if dot:
+            g += f'<circle class="pulse" style="animation-delay:{dl:.2f}s" cx="{x + w - 12}" cy="{y + 12}" r="3" fill="{c["accent"]}"/>'
+        return g + "</g>"
+
+    ox, oy, ow, oh = 462, 255, 100, 58
+    apps = [("iPanel", "Vue 3 · Quasar", 200), ("ALV", "Vue · Vuetify", 284), ("SDM", "jQuery · JSP", 368)]
+    ax, aw, ah = 590, 104, 50
+    bus = 726
+    bx, bw, bh = 750, 96, 50
+    backs = [("Keycloak", "auth · JWT", 200), ("Spring Boot", "Java", 284), ("Laravel", "PHP", 368)]
+    # board behind the diagram
+    s.add(f'<rect class="fade" style="{d(.2)}" x="448" y="164" width="412" height="268" rx="14" fill="{c["surface"]}" fill-opacity=".55" stroke="{c["hair"]}" stroke-dasharray="3 5"/>')
+    s.t(462, 420, "HOW THE PIECES TALK", "JB5", 10, "tert", ls=1.4, cls="fade", style=d(.3))
+    paths = []
+    for _, _, cy in apps:
+        p = f"M{ox + ow} {oy + oh / 2} C{ox + ow + 22} {oy + oh / 2} {ax - 22} {cy} {ax} {cy}"
+        paths.append(p)
+        s.add(f'<path class="fade" style="{d(.9)}" d="{p}" fill="none" stroke="{c["hair2"]}" stroke-width="1.3"/>')
+    for _, _, cy in apps:
+        s.add(f'<path class="fade" style="{d(1.0)}" d="M{ax + aw} {cy}H{bus}" stroke="{c["hair2"]}" stroke-width="1.3"/>')
+    for _, _, cy in backs:
+        s.add(f'<path class="fade" style="{d(1.1)}" d="M{bus} {cy}H{bx}" stroke="{c["hair2"]}" stroke-width="1.3"/>')
+    s.add(f'<path class="grow" style="{d(1.0)};transform-origin:50% 0" d="M{bus} {apps[0][2]}V{apps[-1][2]}" stroke="{c["accent"]}" stroke-width="2" stroke-opacity=".7"/>')
+    s.add(f'<g class="fade" style="{d(1.2)}"><rect x="{bus - 18}" y="{(apps[0][2] + apps[1][2]) / 2 - 9}" width="36" height="18" rx="9" fill="{c["surface"]}" stroke="{c["accent"]}" stroke-opacity=".6"/>'
+          + s.text(bus, (apps[0][2] + apps[1][2]) / 2 + 4, "REST", "JB5", 9, "accent", anchor="middle") + "</g>")
+    s.add(node(ox, oy, ow, oh, "Operators", "support teams", dl=.6))
+    for i, (t, sub, cy) in enumerate(apps):
+        s.add(node(ax, cy - ah / 2, aw, ah, t, sub, accent=True, dl=.75 + i * .1, dot=True))
+    for i, (t, sub, cy) in enumerate(backs):
+        s.add(node(bx, cy - bh / 2, bw, bh, t, sub, dl=1.0 + i * .1))
+    # packets
+    pk = []
+    for i, p in enumerate(paths):
+        for j in range(2):
+            b = -(i * .9 + j * 1.6)
+            pk.append(f'<circle r="3" fill="{c["accent"]}"><animateMotion dur="3.2s" begin="{b:.2f}s" repeatCount="indefinite" path="{p}"/>'
+                      f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.2s" begin="{b:.2f}s" repeatCount="indefinite"/></circle>')
+    routes = [(0, 1), (1, 1), (2, 1), (0, 0), (1, 0), (1, 2), (2, 2)]
+    for k, (ai, bi) in enumerate(routes):
+        ya, yb = apps[ai][2], backs[bi][2]
+        fwd = f"M{ax + aw} {ya} H{bus} V{yb} H{bx}"
+        back = f"M{bx} {yb} H{bus} V{ya} H{ax + aw}"
+        b = -(k * .7)
+        pk.append(f'<circle r="2.6" fill="{c["accent2"]}"><animateMotion dur="2.6s" begin="{b:.2f}s" repeatCount="indefinite" path="{fwd}"/>'
+                  f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.6s" begin="{b:.2f}s" repeatCount="indefinite"/></circle>')
+        pk.append(f'<circle r="2.2" fill="{c["blue"]}"><animateMotion dur="2.6s" begin="{b - 1.3:.2f}s" repeatCount="indefinite" path="{back}"/>'
+                  f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.6s" begin="{b - 1.3:.2f}s" repeatCount="indefinite"/></circle>')
+    s.add(f'<g class="fade" style="{d(1.4)}">{"".join(pk)}</g>')
+
+    # bottom strip: rolling counters
+    s.add(f'<path class="fade" style="{d(.4)}" d="M40 444H{W - 40}" stroke="{c["hair"]}"/>')
+    cols = [(3, "", "platforms built and owned", "iPanel · ALV · SDM"),
+            (4, "+", "years on the team", "May 2022 – Sep 2026"),
+            (2, "", "back-end stacks integrated", "Java/Spring Boot · Laravel")]
+    colw = (W - 80) / 3
+    for i, (n, suf, lab, sub) in enumerate(cols):
+        x = 40 + i * colw
+        dl = 1.6 + i * .2
+        s.roll(x, 500, n, 40, suf, dl)
+        s.t(x + 64, 484, lab, "G5", 13.5, "ink", ls=-0.15, cls="rise", style=d(dl + .1))
+        s.t(x + 64, 503, sub, "JB4", 10.5, "subtle", cls="rise", style=d(dl + .15))
+        if i:
+            s.add(f'<rect class="fade" style="{d(dl)}" x="{x - 16:.1f}" y="464" width="1" height="50" fill="{c["hair2"]}"/>')
+    s.t(40, 538, "OSS/BSS · ticketing · change requests · alarm handling · server & IP management", "JB4", 10.5, "tert", cls="fade", style=d(2.4))
     return s
 
 
@@ -461,6 +645,15 @@ def timeline(theme: str) -> Svg:
         else:
             fill = c["accent"] if kind == "a" else c["hair2"]
             bar = f'<rect class="grow" style="{d(dl)}" x="{x0:.1f}" y="{y + 16}" width="{x1 - x0:.1f}" height="10" rx="5" fill="{fill}"/>'
+            if kind == "a":
+                bc, bs, bg = s.uid("barc"), s.uid("bars"), s.uid("barg")
+                s.defs.append(f'<clipPath id="{bc}"><rect x="{x0:.1f}" y="{y + 16}" width="{x1 - x0:.1f}" height="10" rx="5"/></clipPath>'
+                              f'<linearGradient id="{bg}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/>'
+                              f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
+                s.css.append(f"@keyframes {bs}{{0%{{transform:translateX(-80px)}}55%,100%{{transform:translateX({x1 - x0 + 80:.0f}px)}}}}"
+                             f".{bs}{{animation:{bs} 3.6s ease-in-out 2s infinite;transform:translateX(-80px)}}")
+                bar += f'<g clip-path="url(#{bc})"><rect class="{bs} loop" x="{x0:.1f}" y="{y + 16}" width="70" height="10" fill="url(#{bg})"/></g>'
+                bar += f'<rect class="pulse" x="{x0 - 3:.1f}" y="{y + 13}" width="{x1 - x0 + 6:.1f}" height="16" rx="8" fill="none" stroke="{c["accent"]}" stroke-opacity=".35"/>'
         s.add(bar)
         tw = measure(title, "G5", 13.5, -0.1)
         tx = x0 if x0 + tw + 12 + measure(sub, "JB4", 10.5) < R else x1 - tw - measure(sub, "JB4", 10.5) - 12
@@ -477,7 +670,7 @@ def timeline(theme: str) -> Svg:
     # sweeping playhead
     ph = s.uid("ph")
     s.css.append(f"@keyframes {ph}{{0%{{transform:translateX(0);opacity:0}}8%{{opacity:1}}85%{{opacity:1}}100%{{transform:translateX({R - L}px);opacity:0}}}}"
-                 f".{ph}{{animation:{ph} 3.2s cubic-bezier(.45,0,.3,1) .4s forwards;opacity:0}}")
+                 f".{ph}{{animation:{ph} 5s cubic-bezier(.45,0,.3,1) .4s infinite;opacity:0}}")
     s.add(f'<g class="{ph}"><path d="M{L} {top - 4}V{base}" stroke="{c["accent"]}" stroke-width="1.5"/>'
           f'<circle cx="{L}" cy="{top - 4}" r="3.5" fill="{c["accent"]}"/></g>')
     return s
@@ -502,7 +695,10 @@ def projects(theme: str) -> Svg:
     s = Svg("projects", 428, theme, "Key projects at MCI: iPanel server and IP management (2024), ALV alarm manager (2022), SDM service desk management (2022)")
     c = s.c
     s.frame()
-    s.header("KEY PROJECTS · MCI", "Built from the first line of code")
+    s.header("KEY PROJECTS · MCI", "Built at MCI, from the first line of code")
+    spot = s.uid("spot")
+    s.css.append(f"@keyframes {spot}{{0%,100%{{opacity:0}}6%,28%{{opacity:1}}34%{{opacity:0}}}}"
+                 f".{spot}{{opacity:0;animation:{spot} 9s ease-in-out infinite}}")
     cw, gap, top, ch = 256, 16, 104, 300
     for i, (name, yr, sub, desc, stack) in enumerate(PROJECTS):
         x = 40 + i * (cw + gap)
@@ -510,6 +706,8 @@ def projects(theme: str) -> Svg:
         s.add(f'<g class="rise" style="{d(dl)}">')
         s.add(f'<rect x="{x}" y="{top}" width="{cw}" height="{ch}" rx="12" fill="{c["surface2"]}" stroke="{c["hair"]}"/>')
         s.add(f'<path d="M{x} {top + 112}h{cw}" stroke="{c["hair"]}"/>')
+        s.add(f'<rect class="{spot} loop" style="animation-delay:{2 + i * 3}s" x="{x}" y="{top}" width="{cw}" height="{ch}" rx="12" '
+              f'fill="{c["accent"]}" fill-opacity=".035" stroke="{c["accent"]}" stroke-opacity=".75"/>')
         [illus_ipanel, illus_alv, illus_sdm][i](s, x, top, cw)
         s.t(x + 18, top + 142, name, "G6", 18, "ink", ls=-0.4)
         s.t(x + cw - 18, top + 142, yr, "JB4", 11, "subtle", anchor="end")
@@ -643,6 +841,8 @@ def contact(theme: str) -> Svg:
     s = Svg("contact", 168, theme, "Contact Elham Jafari: ejafari27@gmail.com")
     c = s.c
     s.frame()
+    s.aurora([(760, 80, 90, "accent", -50), (300, 160, 80, "teal", 40)])
+    s.glow_border(7)
     s.t(40, 64, "Let’s build something reliable.", "G6", 28, "ink", ls=-0.8, cls="rise")
     s.t(40, 96, "Tehran, Iran · Persian (native) · English (upper-intermediate)", "G4", 14.5, "muted", cls="rise", style=d(.15))
     s.t(40, 126, "Vue.js · dashboards · legacy modernization · long-term ownership", "JB4", 11.5, "subtle", cls="rise", style=d(.25))
@@ -662,7 +862,7 @@ def contact(theme: str) -> Svg:
 
 # ---------------------------------------------------------------- main
 
-CARDS = [hero, toolbox, timeline, projects, references, contact]
+CARDS = [hero, mci, projects, toolbox, timeline, references, contact]
 
 if __name__ == "__main__":
     for theme in THEMES:

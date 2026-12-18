@@ -5,9 +5,21 @@
 
 ### Hi, I'm Elham 👋
 
-Senior front-end developer with **9 years** of building and maintaining web applications, most recently enterprise operations platforms at **MCI**.
+Senior front-end developer with **9 years** of building and maintaining web applications.
+For the last four (**May 2022 – Sep 2026**) I was at **MCI**, building and maintaining the internal OSS/BSS support systems the operator's support teams use every day: I built **iPanel** and **ALV** from the first line of code and owned the **SDM** legacy system.
+
 I specialize in the **Vue.js** ecosystem: modernizing legacy systems, building data-heavy dashboards, and integrating with Java/Spring Boot and Laravel back ends over REST APIs.
 Largely self-taught, I'm comfortable owning a product from the first commit through long-term maintenance, and teammates know me for high-quality, low-bug delivery.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/mci.svg">
+  <img alt="Spotlight on MCI, 2022 to 2026: built iPanel and ALV from the first line of code, owned SDM, ticketing dashboards for operator support teams, Vue 3 front ends talking to Java/Spring Boot and Laravel back ends" src="assets/light/mci.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg">
+  <img alt="Key projects at MCI: iPanel (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/toolbox.svg">
@@ -39,11 +51,6 @@ Largely self-taught, I'm comfortable owning a product from the first commit thro
 - **The Core** and several independent client projects as a freelancer.
 
 </details>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg">
-  <img alt="Key projects at MCI: iPanel (2024), ALV alarm manager (2022), SDM service desk management (2022)" src="assets/light/projects.svg" width="100%">
-</picture>
 
 ### Strengths
 
